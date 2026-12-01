@@ -1,72 +1,51 @@
----
-course_id: ISIL-30710
-session_id: S14
-source_origin: PPT
-status: validated
----
+# Guía del Estudiante — Sesión 14: Árboles en Java y árboles de decisión en IA
 
-# Sesión 14 — Árboles binarios, BST y árboles de decisión en IA
+**Curso:** Algoritmo y Estructura de Datos Basado en IA · **Lideratec Academy** · **Duración presencial:** 120 minutos · **Lenguaje:** Java.
 
-**Curso:** Algoritmo y Estructura de Datos Basado en IA  
-**Marca educativa:** Lideratec Academy  
-**Lenguaje:** Java (solo biblioteca estándar)  
-**Modalidad:** clase guiada con continuidad autónoma
+## Propósito de la sesión: el problema que resolveremos
 
-## Propósito de la sesión — Lectura docente
+Un dibujo de un árbol muestra valores conectados, pero Java no interpreta ese dibujo por sí solo. Necesitamos convertirlo en objetos con referencias que permitan acceder a un padre y sus hijos, y después aprender a calcular propiedades de esa estructura. Cuando el árbol sea un BST, utilizaremos comparaciones para insertar y eliminar claves conservando el orden; cuando sea un árbol de decisión, interpretaremos condiciones para obtener una clasificación. Son **dos usos diferentes de la palabra árbol**: el primero organiza claves, el segundo representa decisiones.
 
-En aplicaciones reales, muchos datos están organizados por jerarquías: una carpeta contiene subcarpetas, un árbol de búsqueda relaciona valores menores y mayores, y un sistema de clasificación puede tomar decisiones siguiendo preguntas sucesivas. Aunque estas tres situaciones tienen una forma visual parecida, no se resuelven de la misma manera. En esta sesión aprenderemos a identificar qué representa cada nodo, cómo se enlaza con sus hijos y de qué modo el orden de visita cambia lo que obtenemos al recorrer un árbol.
+Hoy seguiremos un caso concreto en cada ejercicio. Primero veremos el dibujo y una pregunta cuya respuesta podemos anticipar; solo entonces introduciremos cada clase o método por una necesidad observable. Frente a cada llamada recursiva preguntaremos qué subárbol recibe, qué condición detiene esa invocación, qué devuelve y quién utiliza el retorno. El aprendizaje se comprobará con una salida predicha de antemano y con cambios en las referencias, no solo con la compilación del programa.
 
-Comenzaremos por una representación mínima en Java y examinaremos altura, profundidad y hojas. Después recorreremos el mismo árbol en preorden, inorden y postorden; lo construiremos mediante inserción automática y estudiaremos cuidadosamente tres casos de eliminación, porque desconectar una referencia sin considerar sus hijos puede destruir parte de la estructura. Al finalizar, relacionaremos el concepto de árbol con una aplicación de inteligencia artificial: una regla de clasificación por nota y asistencia, junto con el cálculo de entropía y ganancia de información sobre datos ficticios. El resultado será un conjunto de siete programas autónomos y trazas observables. La meta no es copiar métodos, sino ser capaces de explicar qué enlace cambia, qué caso base detiene una llamada recursiva y por qué un resultado es correcto.
+## Resultado de aprendizaje observable
 
-## Resultado de aprendizaje y criterio de dominio
+Al terminar podrás **construir y explicar** árboles binarios en Java; distinguir raíz, hojas, nivel, profundidad y altura; ejecutar y comparar preorden, inorden y postorden; insertar y eliminar en BST considerando hojas, uno o dos hijos; y justificar una clasificación con reglas y entropía. El dominio se evidencia cuando puedes señalar en un dibujo **qué enlace cambia**, explicar por qué se usa `null`, predecir un retorno recursivo y comprobar que el resultado del programa coincide con tu razonamiento.
 
-Al terminar la sesión podrás representar un árbol binario mediante nodos con referencias, distinguir altura, profundidad y nivel, justificar el orden de visita de tres recorridos y construir un BST con inserción y eliminación. Además, reconocerás que un árbol de decisión es un modelo de condiciones y clases, no un BST, y explicarás qué indica una reducción de entropía en un ejemplo de clasificación. Demostrarás dominio cuando puedas predecir una salida antes de ejecutar el código, explicar la función de las líneas fundamentales, modificar una operación sin perder conexiones y validar el resultado obtenido en consola.
+## Preparación de entorno y primera ejecución
 
-## Antes de iniciar
+1. Verifica que tienes un JDK con los comandos `java -version` y `javac -version`. No se requieren bibliotecas adicionales ni dependencias externas.
+2. Crea una carpeta `S14_Arboles` y dentro de ella un archivo independiente para cada ejemplo. El nombre de la clase `public` debe coincidir exactamente con el nombre del archivo `.java`.
+3. Para compilar un ejemplo utiliza `javac EJ01_ArbolConceptos.java`; para ejecutarlo utiliza `java EJ01_ArbolConceptos`. Repite cambiando el nombre por el correspondiente.
+4. Si aparece `cannot find symbol`, revisa ortografía, mayúsculas y llaves. Si aparece `NullPointerException`, identifica qué referencia era `null` antes de acceder a un atributo; **no** la cambies por un número para ocultar el problema.
 
-**Debes saber:** clases, objetos, atributos, referencias, `if`, `for`, métodos y llamadas recursivas sencillas.  
-**Debes tener:** JDK con `javac` y `java`; un editor de texto o IDE Java. No se requieren bibliotecas ni cuentas externas.  
-**No asumiremos:** rotaciones AVL, balance automático, entrenamiento de modelos con bibliotecas de machine learning.
+## Cronograma realista de 120 minutos
 
-### Comprobación del entorno
+Apertura y reconocimiento: **15 min**; EJ01 y EJ02, demostraciones centrales: **25 min**; EJ03 inserción: **15 min**; EJ04–EJ06 casos de eliminación: **40 min**; EJ07 aplicación de IA: **15 min**; síntesis y verificación: **10 min**. Las tareas T01–T07 se pueden comenzar en aula y completar autónomamente. No es necesario resolver 14 programas completos dentro de las dos horas.
 
-En una terminal escribe `java -version` y `javac -version`. Deben mostrar una versión instalada del runtime y del compilador. Crea una carpeta local `S14_Arboles` y guarda cada ejemplo como el archivo exacto que se indica (el nombre debe coincidir con `public class`). Desde esa carpeta ejecuta `javac Nombre.java`, luego `java Nombre` sin extensión. Si aparece «class ... is public, should be declared in a file named ...», comprueba la coincidencia entre clase y archivo. Si no se reconoce `javac`, verifica el JDK y el PATH con apoyo del docente.
-
-### Convenciones que utilizaremos
-
-* **Altura y profundidad:** contamos **aristas**, no nodos. La altura de una hoja es 0 y la profundidad de la raíz es 0.
-* **Nivel:** en la convención de esta guía es igual a profundidad; otras fuentes comienzan en nivel 1.
-* **BST:** cada valor del subárbol izquierdo es menor que el del nodo y cada valor del derecho es mayor. En estos ejemplos no insertamos duplicados.
-* **Eliminación con dos hijos:** el ejemplo de código usará el **sucesor inorden**, es decir, el mínimo del subárbol derecho. El **predecesor** (máximo del subárbol izquierdo) es una alternativa válida diferente.
-
-### Ruta sugerida para una sesión de 120 minutos
-
-Apertura y conceptos: 15 min. EJ01 y EJ02 guiados: 25 min. EJ03 con práctica: 15 min. EJ04–EJ06 con contraste de casos: 40 min. EJ07 y conexión con IA: 15 min. Cierre y evidencias: 10 min. Las tareas espejo y variaciones restantes continúan como trabajo autónomo; no se pretende resolver las catorce prácticas íntegras en los 120 minutos.
-
+**Convenciones:** altura y profundidad se miden en aristas; raíz de profundidad 0, hoja de altura 0, subárbol vacío de altura −1. Un BST válido mantiene valores menores a la izquierda y mayores a la derecha, sin duplicados en este laboratorio. El inorden solo garantiza orden ascendente cuando se respeta esa propiedad.
 
 ---
 
-# EJ01 — Representar nodos, altura y profundidad
+# EJ01 — Del dibujo al objeto: árbol, hojas y altura
 
-## Objetivo técnico — qué vamos a hacer y aprenderemos
+**Objetivo del ejemplo.** Representar jerarquías sin confundir valor, referencia y ausencia. En este ejercicio no empezaremos copiando métodos: primero identificaremos el resultado que queremos observar y después justificaremos la creación de cada parte del programa. Cada fragmento siguiente se incorpora **dentro de la clase pública `EJ01_ArbolConceptos`**; las declaraciones `static` se ubican fuera de `main` y las instrucciones de creación del árbol se colocan dentro de `main`.
 
-Comenzaremos representando un árbol binario con objetos enlazados por referencias. Primero construiremos una clase Nodo porque un valor aislado no puede representar sus relaciones padre-hijo; después conectaremos un árbol pequeño y calcularemos su altura y número de hojas mediante recursión. Para distinguir profundidad de altura, ubicaremos manualmente la distancia desde la raíz hasta el nodo 6 y contrastaremos este dato con la longitud del camino más largo desde la raíz. La evidencia será una consola que muestre altura 2, profundidad 2 y tres hojas; explicaremos por qué esos números no son intercambiables.
+## Paso 1 — Situación: un número no sabe quiénes son sus hijos
 
-## Qué problema concreto resolveremos
+Imaginemos un sistema que registra una estructura jerárquica de categorías. Queremos representar cinco valores, con 8 arriba; 4 y 12 como hijos; 2 y 6 como hijos de 4. El objetivo observable no es guardar cinco enteros, sino **construir las conexiones** y obtener dos propiedades: tres hojas y altura dos, medida en aristas. Si escribimos solo `int valor = 8`, perdemos las relaciones. Necesitamos una pieza que contenga un valor y dos referencias a piezas semejantes.
 
-Una tabla lineal no nos dice qué nodo depende de cuál. Necesitamos referencias explícitas y una regla clara para contar las aristas de cada camino.
+```text
+          8
+         / \ 
+        4   12
+       / \ 
+      2   6
+```
 
-**Archivo que crearás:** `EJ01_ArbolConceptos.java`. **Punto de entrada:** `public static void main(String[] args)`.
+Antes de programar identifica: 8 es la raíz, 4 es un nodo interno y 2, 6, 12 son hojas. El camino 8→4→2 tiene dos aristas, mientras que 8→12 tiene una. Este dibujo será nuestra hipótesis de validación, no un adorno.
 
-**Antes de construir:** dibuja los enlaces que esperas; cuando el ejercicio trate de eliminación, identifica si el nodo objetivo tiene cero, uno o dos hijos.
-
-### Paso 1 — Construir un nodo que conserve las relaciones
-
-**Antes de escribir — qué necesitamos y por qué:** Dentro de `EJ01_ArbolConceptos.java`, primero declara la clase pública y anida `Nodo`; añade `valor`, `izquierda`, `derecha` y el constructor. El campo `valor` conserva el dato y las dos referencias representan como máximo dos hijos. El constructor asigna el argumento al dato del nodo; al crearse, ambas referencias quedan `null` hasta que se conecten hijos.
-
-**Dónde escribirlo:** abre `EJ01_ArbolConceptos.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
+## Paso 2 — Crear la pieza que puede enlazarse a sí misma
 
 ```java
 static class Nodo {
@@ -76,56 +55,11 @@ static class Nodo {
 }
 ```
 
-**Qué ha cambiado y cómo lo comprobamos:** Hemos definido una nueva pieza de estructura o comportamiento. Comprueba que los nombres y referencias del fragmento corresponden al árbol que estamos construyendo.
+`static class Nodo` define un tipo interno que puede instanciarse desde `main` sin tener una instancia de la clase exterior. `int valor` guarda el dato **del objeto actual**; no almacena la posición del objeto dentro del árbol. `Nodo izquierda, derecha` declara **referencias**, no otros enteros: cada una puede apuntar a un objeto `Nodo` distinto o permanecer `null`. Por eso escribir `Nodo izquierda` permite que el hijo tenga a su vez sus propias referencias. `Nodo(int valor)` es un constructor: `this.valor` designa el atributo del nuevo objeto y el `valor` a la derecha es el argumento recibido. Java inicializa en `null` las referencias de instancia que no asignamos.
 
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
+Si un objeto guarda `valor=0` existe un nodo real con ese valor; `null` en una referencia significa que allí **no existe ningún objeto enlazado**. No confundir ambas situaciones.
 
-### Paso 2 — Decidir qué significa altura en aristas
-
-**Antes de escribir — qué necesitamos y por qué:** Debajo de `Nodo` y antes de `main`, escribe `altura`. Si recibimos `null`, devolvemos −1; así una hoja tiene altura `1 + max(-1,-1) = 0`. La llamada a `Math.max` elige el camino más largo, no el número total de nodos. Cada llamada recursiva procesa un subárbol más pequeño y termina en referencias nulas.
-
-**Dónde escribirlo:** abre `EJ01_ArbolConceptos.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
-
-```java
-static int altura(Nodo nodo) {
-    if (nodo == null) return -1;
-    return 1 + Math.max(altura(nodo.izquierda), altura(nodo.derecha));
-}
-```
-
-**Qué ha cambiado y cómo lo comprobamos:** Hemos definido una nueva pieza de estructura o comportamiento. Comprueba que los nombres y referencias del fragmento corresponden al árbol que estamos construyendo.
-
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
-
-### Paso 3 — Detectar hojas sin confundirlas con nodos internos
-
-**Antes de escribir — qué necesitamos y por qué:** Agrega `contarHojas` debajo de `altura`: el árbol vacío aporta cero; un nodo sin hijos aporta uno; cualquier otro nodo suma las hojas de ambos subárboles. Dos condiciones `== null` unidas con `&&` son necesarias porque una hoja carece de ambos hijos, no solamente del izquierdo.
-
-**Dónde escribirlo:** abre `EJ01_ArbolConceptos.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
-
-```java
-static int contarHojas(Nodo nodo) {
-    if (nodo == null) return 0;
-    if (nodo.izquierda == null && nodo.derecha == null) return 1;
-    return contarHojas(nodo.izquierda) + contarHojas(nodo.derecha);
-}
-```
-
-**Qué ha cambiado y cómo lo comprobamos:** Ahora hay una nueva parte que encaja con el programa y habilita la siguiente comprobación.
-
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
-
-### Paso 4 — Enlazar el árbol y comprobar los resultados
-
-**Antes de escribir — qué necesitamos y por qué:** En `main`, crea la raíz 8, luego enlaza 4 y 12; finalmente incorpora 2 y 6 como hijos de 4. La escritura `raiz.izquierda.derecha` navega primero hasta 4 y desde allí enlaza 6. Cuenta las aristas 8→4→6 para establecer la profundidad de 6 en 2; la línea impresa de profundidad representa un cálculo manual, no un método automático.
-
-**Dónde escribirlo:** abre `EJ01_ArbolConceptos.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
+## Paso 3 — Conectar el árbol antes de analizarlo
 
 ```java
 Nodo raiz = new Nodo(8);
@@ -135,15 +69,40 @@ raiz.izquierda.izquierda = new Nodo(2);
 raiz.izquierda.derecha = new Nodo(6);
 ```
 
-**Qué ha cambiado y cómo lo comprobamos:** Ahora hay una nueva parte que encaja con el programa y habilita la siguiente comprobación.
+La primera instrucción crea el objeto con clave 8 y guarda una referencia en `raiz`. La segunda crea el nodo 4 y coloca **su referencia** en el campo izquierdo de 8. La tercera hace lo mismo con 12 a la derecha. `raiz.izquierda.izquierda` se interpreta por etapas: desde 8 seguimos hacia 4 y luego modificamos el campo izquierdo de 4 para enlazar 2; con `.derecha` enlazamos 6. Es seguro acceder al campo del nodo 4 porque acabamos de crearlo; si `raiz.izquierda` fuese `null` esta cadena produciría `NullPointerException`.
 
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
+**Comprobación:** explica qué objeto representa cada variable antes de ejecutar los métodos. No hay todavía una operación que imprima la estructura completa.
 
-## Auditoría de la construcción
+## Paso 4 — Contar hojas: distinguir nodo inexistente de hoja existente
 
-Antes de compilar, verifica que `public class EJ01_ArbolConceptos` coincida con `EJ01_ArbolConceptos.java`, que cada `if` tenga el retorno o bloque previsto, que los métodos estén fuera de `main` y que las referencias `izquierda` y `derecha` conserven sus papeles. La consolidación siguiente incluye la estructura sintáctica que rodea los microbloques, los recorridos reutilizados y las instrucciones de impresión: no deben tratarse como piezas mágicas; léelas en el orden de ejecución y localiza las llamadas introducidas.
+```java
+static int contarHojas(Nodo nodo) {
+    if (nodo == null) return 0;
+    if (nodo.izquierda == null && nodo.derecha == null) return 1;
+    return contarHojas(nodo.izquierda) + contarHojas(nodo.derecha);
+}
+```
 
-## Código completo al terminar EJ01
+Este método recibe la **raíz del subárbol que se va a examinar**. El primer `if` pregunta si ni siquiera hay objeto; entonces devuelve **0 hojas** y evita leer campos de una referencia inexistente. El segundo `if` solo se evalúa cuando existe nodo. Necesitamos `&&` porque la hoja exige **ambos enlaces vacíos**; si solo faltara el izquierdo pero existiera el derecho, sería un nodo interno. `return 1` contabiliza una hoja encontrada. Si existen hijos, el problema se repite en dos subárboles: contamos las hojas de cada uno y sumamos. Esta es la razón específica de la **recursividad**: el método aplica el mismo criterio a partes de tamaño menor hasta llegar a una hoja o una referencia vacía.
+
+**Traza:** `contarHojas(8)` solicita resultados de 4 y 12; `contarHojas(4)` solicita resultados de 2 y 6; 2 y 6 devuelven 1, por lo que 4 devuelve 2; 12 devuelve 1; 8 devuelve 3. El `return` de una llamada no cancela las demás: el control vuelve a la invocación que estaba esperando su respuesta.
+
+## Paso 5 — Calcular altura: por qué usamos -1 y Math.max
+
+```java
+static int altura(Nodo nodo) {
+    if (nodo == null) return -1;
+    return 1 + Math.max(altura(nodo.izquierda), altura(nodo.derecha));
+}
+```
+
+La altura pide el **número de aristas del camino descendente más largo**, no el total de nodos. Recibimos un nodo porque queremos calcular la altura de cualquier subárbol. Si el nodo no existe devolvemos `-1` **solo por la convención de altura en aristas**: una hoja calculará `1+max(-1,-1)=0`, lo correcto. Devolver cero para el caso vacío mediría la altura en nodos y cambiaría el resultado. `Math.max` elige la rama más larga; si sumáramos ambas alturas mediríamos una combinación de ramas, no un único camino. El `1` incorpora la arista desde el nodo actual a la rama elegida.
+
+**Traza:** altura(2)=0 y altura(6)=0; altura(4)=1; altura(12)=0; altura(8)=2. Comprueba a mano cada número antes de ejecutar. La profundidad de 6 es 2 porque contamos aristas **desde la raíz hacia 6**; es una medida distinta de la altura.
+
+## Código completo para comprobar el ejemplo
+
+Después de comprender los fragmentos, consolídalos en un solo archivo llamado **`EJ01_ArbolConceptos.java`**. Este es el código final verificable; **no** lo escribas antes de desarrollar y explicar las decisiones anteriores.
 
 ```java
 public class EJ01_ArbolConceptos {
@@ -174,19 +133,11 @@ public class EJ01_ArbolConceptos {
 }
 ```
 
+## Predicción y resultado del programa
 
-## Antes de ejecutar: predicción
+Antes de ejecutar, dibuja el estado del árbol o de las condiciones. Explica al compañero qué ocurrirá al alcanzar `null`, cómo regresa la llamada recursiva cuando corresponda y qué salida debe imprimir el método.
 
-Anticipa qué información aparecerá, qué dato desaparecerá si hay eliminación y por qué las llamadas recursivas terminan. Comprueba manualmente el árbol o los registros de entrada antes de mirar la consola.
-
-## Ejecuta y valida
-
-```bash
-javac EJ01_ArbolConceptos.java
-java EJ01_ArbolConceptos
-```
-
-**Resultado esperado:**
+**Salida comprobada:**
 
 ```text
 altura=2
@@ -194,49 +145,38 @@ profundidad(6)=2
 hojas=3
 ```
 
+## T01 — Tarea espejo: Construye otra jerarquía y explica sus propiedades
 
-**Interpretación:** La altura depende del camino descendente más largo; la profundidad depende de la posición respecto de la raíz, y las hojas son exactamente los nodos sin descendientes directos.
+**Enunciado:** Utiliza raíz 20, hijo izquierdo 10, hijo derecho 30, hijo izquierdo de 10 con valor 5 e hijo izquierdo de 5 con valor 3. Dibuja antes de escribir. Predice hojas y altura.
 
-**Variación guiada:** Agrega un hijo derecho al nodo 30. ¿Cambia la altura? ¿Cambia el número de hojas?
+**Cómo abordar la modificación:** En el `main` original reemplaza las cinco asignaciones por `new Nodo(20)`, izquierda 10, derecha 30, luego `raiz.izquierda.izquierda = new Nodo(5)` y `raiz.izquierda.izquierda.izquierda = new Nodo(3)`. La recursión existente no cambia.
 
-**Error o caso límite controlado:** Si retornas 0 para una referencia nula en el método altura, obtendrás altura 1 para la hoja: es otra convención (contar nodos), pero no coincide con la convención en aristas de esta sesión.
+**Evidencia que entregarás:** archivo `T01_ArbolConceptos.java`, dibujo de la estructura inicial y final o tabla de decisiones, salida real, salida que anticipaste y un párrafo que justifique por qué la condición/retorno concreto produce el resultado.
 
-**Qué debes poder explicar con tus palabras:** qué representa cada referencia, por qué las condiciones se evalúan en ese orden, qué devuelve el método y por qué la salida demuestra el objetivo.
-
-## T01 — Tarea espejo de EJ01
-
-**Enunciado:** Construye en `T01_ArbolConceptos.java` un árbol cuya raíz sea 20, con hijos 10 y 30, y cadena 20→10→5→3. Calcula altura y cantidad de hojas, y explica manualmente la profundidad del nodo 3.
-
-**Archivo para construir:** `T01_ArbolConceptos.java`; parte de la misma estructura de `EJ01_ArbolConceptos.java` y cambia exactamente los valores o condiciones indicados en este enunciado. Reescribe `public class` con el nombre `T01_ArbolConceptos` para poder compilarlo de manera independiente. **Restricción:** no agregar frameworks, no sustituir BST por listas ni usar bibliotecas de machine learning.
-
-**Pista:** revisa cuál es la raíz, dónde se guardan los enlaces y cuál es el orden de ejecución del método que acabas de estudiar. **Predicción:** escribe qué saldrá antes de ejecutar.
-
-**Evidencia:** código Java propio, salida de consola y explicación corta de la decisión más importante. **Criterio de validación:** deben coincidir el razonamiento, las relaciones y el resultado esperado; no basta con que aparezcan números en pantalla.
+**Criterio para autocorregirte:** no te limites a comparar números; explica qué referencia, visita o condición causa cada cambio.
 
 
 ---
 
-# EJ02 — Recorrer el mismo árbol en tres órdenes
+# EJ02 — El mismo árbol, tres órdenes de visita
 
-## Objetivo técnico — qué vamos a hacer y aprenderemos
+**Objetivo del ejemplo.** Predecir qué imprime Java al desplazar la instrucción de visita. En este ejercicio no empezaremos copiando métodos: primero identificaremos el resultado que queremos observar y después justificaremos la creación de cada parte del programa. Cada fragmento siguiente se incorpora **dentro de la clase pública `EJ02_Recorridos`**; las declaraciones `static` se ubican fuera de `main` y las instrucciones de creación del árbol se colocan dentro de `main`.
 
-Ahora que un nodo tiene dos referencias, aprenderemos a procesar todos los valores sin perder ninguno. Prepararemos un árbol binario de búsqueda con siete nodos y escribiremos tres métodos recursivos: preorden, inorden y postorden. Las tres funciones visitan los mismos datos y utilizan el mismo caso base; la diferencia crucial es el lugar en que se imprime el valor respecto de las llamadas a los hijos. Al ejecutarlas, comprobaremos las tres secuencias y justificaremos por qué el inorden produce valores ascendentes solo porque nuestro árbol cumple la propiedad BST.
+## Paso 1 — Problema: el orden de visita no se deduce del dibujo
 
-## Qué problema concreto resolveremos
+Tenemos un árbol BST de siete nodos, con raíz 8, hijos 4 y 12, y hojas 2, 6, 10, 14. Debemos producir **tres secuencias distintas usando el mismo árbol**, sin mover físicamente ningún nodo. ¿Dónde ubicamos la acción de imprimir: antes, entre o después de procesar los hijos? Esa única elección determina el recorrido.
 
-Tener un árbol enlazado no establece un orden de procesamiento. Necesitamos decidir cuándo visitar la raíz dentro de cada subárbol.
+```text
+          8
+        /   \ 
+       4     12
+      / \    / \ 
+     2   6  10  14
+```
 
-**Archivo que crearás:** `EJ02_Recorridos.java`. **Punto de entrada:** `public static void main(String[] args)`.
+Predice primero el orden de preorden, inorden y postorden en el papel. Este BST permite que inorden aparezca ascendente, pero esa propiedad no vale para un árbol binario arbitrario.
 
-**Antes de construir:** dibuja los enlaces que esperas; cuando el ejercicio trate de eliminación, identifica si el nodo objetivo tiene cero, uno o dos hijos.
-
-### Paso 1 — Conservar el nodo y fijar el caso base
-
-**Antes de escribir — qué necesitamos y por qué:** En `EJ02_Recorridos.java` usa la clase `Nodo` con dato y dos referencias. Antes de leer un valor, cada recorrido verifica `n == null` para detener la recursión al llegar más allá de una hoja; sin esa condición se intentaría acceder al campo de una referencia inexistente.
-
-**Dónde escribirlo:** abre `EJ02_Recorridos.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
+## Paso 2 — Preparar nodos: por qué usamos referencias
 
 ```java
 static class Nodo {
@@ -246,17 +186,9 @@ static class Nodo {
 }
 ```
 
-**Qué ha cambiado y cómo lo comprobamos:** Hemos definido una nueva pieza de estructura o comportamiento. Comprueba que los nombres y referencias del fragmento corresponden al árbol que estamos construyendo.
+Cada nodo conoce solo su número y sus enlaces. No existe un arreglo automático que enumere «el siguiente nodo»; tendremos que seguir las referencias izquierda y derecha. Con `new Nodo(8)` creamos un objeto, mientras que `r.izquierda = new Nodo(4)` conecta otro objeto. Si un enlace queda `null` significa que esa rama terminó. Esta estructura da sentido al argumento `Nodo n` de cada método de recorrido: representa el **nodo actualmente visitable**, no toda la colección.
 
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
-
-### Paso 2 — Implementar preorden: raíz, izquierda, derecha
-
-**Antes de escribir — qué necesitamos y por qué:** Después de `Nodo` crea `preorden`. La impresión ocurre antes de explorar los hijos: por eso 8 aparece primero. Luego se agota el subárbol izquierdo y finalmente el derecho. El parámetro `n` identifica el nodo que está procesando cada invocación recursiva.
-
-**Dónde escribirlo:** abre `EJ02_Recorridos.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
+## Paso 3 — Preorden: visitar antes de descender
 
 ```java
 static void preorden(Nodo n) {
@@ -267,17 +199,11 @@ static void preorden(Nodo n) {
 }
 ```
 
-**Qué ha cambiado y cómo lo comprobamos:** Hemos definido una nueva pieza de estructura o comportamiento. Comprueba que los nombres y referencias del fragmento corresponden al árbol que estamos construyendo.
+Necesitamos un caso base porque al descender después de 2, por ejemplo, el hijo izquierdo no existe. `if (n == null) return;` sale **solo de esa invocación**; la llamada al padre continúa donde quedó. `void` indica que no devolvemos una lista ni otro objeto: nuestra acción observable es imprimir. En preorden imprimimos **antes** de las llamadas, por lo tanto primero aparece la raíz del subárbol. La recursión visita después todo lo que cuelga de la izquierda y luego lo que cuelga de la derecha. La pila de llamadas guarda el punto de retorno a cada padre.
 
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
+Resultado esperado: `8 4 2 6 12 10 14`. Explica por qué 6 aparece antes de 12 aunque este sea hijo directo de 8.
 
-### Paso 3 — Implementar inorden: izquierda, raíz, derecha
-
-**Antes de escribir — qué necesitamos y por qué:** Ubica `inorden` a continuación. El valor se imprime entre ambas llamadas: primero todos los menores del subárbol izquierdo, después la raíz y al final los mayores del derecho. Ese efecto de orden ascendente presupone que los enlaces corresponden a un BST válido.
-
-**Dónde escribirlo:** abre `EJ02_Recorridos.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
+## Paso 4 — Inorden: dejar la impresión entre las ramas
 
 ```java
 static void inorden(Nodo n) {
@@ -288,17 +214,9 @@ static void inorden(Nodo n) {
 }
 ```
 
-**Qué ha cambiado y cómo lo comprobamos:** Ahora hay una nueva parte que encaja con el programa y habilita la siguiente comprobación.
+Conservamos la misma clase y el mismo árbol. Solo cambia el **momento de imprimir**: antes de visitar 8 tenemos que terminar 4, y antes de imprimir 4 debemos terminar 2. El caso base permite volver desde el hijo inexistente de 2 para imprimir 2 y continuar. Como cada rama izquierda contiene claves menores y cada rama derecha mayores **en este BST válido**, el resultado es `2 4 6 8 10 12 14`. El inorden no ordena por sí solo un árbol sin propiedad BST.
 
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
-
-### Paso 4 — Implementar postorden: izquierda, derecha, raíz
-
-**Antes de escribir — qué necesitamos y por qué:** Añade `postorden`. Ahora ambas llamadas preceden a la impresión; así 8 se emite al final. La estructura recursiva es idéntica, pero cambiar una sola posición altera toda la secuencia de visita.
-
-**Dónde escribirlo:** abre `EJ02_Recorridos.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
+## Paso 5 — Postorden: visitar después de ambos descendientes
 
 ```java
 static void postorden(Nodo n) {
@@ -309,36 +227,15 @@ static void postorden(Nodo n) {
 }
 ```
 
-**Qué ha cambiado y cómo lo comprobamos:** Ahora hay una nueva parte que encaja con el programa y habilita la siguiente comprobación.
+Las dos llamadas ocurren **antes** de la impresión: ningún padre aparece hasta que hayan concluido ambos subárboles. El resultado esperado es `2 6 4 10 14 12 8`. En una llamada `postorden(4)`, primero termina 2, luego 6 y al final imprime 4. No confundas el orden en que el método es llamado con el instante en que se imprime cada valor.
 
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
+## Relacionar los métodos con la ejecución real
 
-### Paso 5 — Construir un BST de siete nodos y realizar tres visitas
+**Montaje y ejecución.** En `main`, `Nodo r = new Nodo(8)` crea la raíz. Cada asignación `r.izquierda...` o `r.derecha...` conecta un hijo real; primero crea el padre antes de acceder a sus campos. Luego `System.out.print("preorden: ")` escribe una etiqueta, `preorden(r)` visita los siete nodos y `System.out.println()` pasa a la línea siguiente. Las mismas acciones se repiten para inorden y postorden, siempre sobre **la misma referencia `r`**. Ninguno de los recorridos modifica el árbol.
 
-**Antes de escribir — qué necesitamos y por qué:** Dentro de `main` crea 8 y enlaza 4/12, 2/6 y 10/14. Los valores ubicados a la izquierda son menores que sus respectivos padres y los de la derecha son mayores. Invoca cada recorrido, coloca un rótulo distinto y usa `println()` para separar las salidas.
+## Código completo para comprobar el ejemplo
 
-**Dónde escribirlo:** abre `EJ02_Recorridos.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
-
-```java
-Nodo r = new Nodo(8);
-r.izquierda = new Nodo(4); r.derecha = new Nodo(12);
-r.izquierda.izquierda = new Nodo(2);
-r.izquierda.derecha = new Nodo(6);
-r.derecha.izquierda = new Nodo(10);
-r.derecha.derecha = new Nodo(14);
-```
-
-**Qué ha cambiado y cómo lo comprobamos:** Ahora hay una nueva parte que encaja con el programa y habilita la siguiente comprobación.
-
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
-
-## Auditoría de la construcción
-
-Antes de compilar, verifica que `public class EJ02_Recorridos` coincida con `EJ02_Recorridos.java`, que cada `if` tenga el retorno o bloque previsto, que los métodos estén fuera de `main` y que las referencias `izquierda` y `derecha` conserven sus papeles. La consolidación siguiente incluye la estructura sintáctica que rodea los microbloques, los recorridos reutilizados y las instrucciones de impresión: no deben tratarse como piezas mágicas; léelas en el orden de ejecución y localiza las llamadas introducidas.
-
-## Código completo al terminar EJ02
+Después de comprender los fragmentos, consolídalos en un solo archivo llamado **`EJ02_Recorridos.java`**. Este es el código final verificable; **no** lo escribas antes de desarrollar y explicar las decisiones anteriores.
 
 ```java
 public class EJ02_Recorridos {
@@ -379,19 +276,11 @@ public class EJ02_Recorridos {
 }
 ```
 
+## Predicción y resultado del programa
 
-## Antes de ejecutar: predicción
+Antes de ejecutar, dibuja el estado del árbol o de las condiciones. Explica al compañero qué ocurrirá al alcanzar `null`, cómo regresa la llamada recursiva cuando corresponda y qué salida debe imprimir el método.
 
-Anticipa qué información aparecerá, qué dato desaparecerá si hay eliminación y por qué las llamadas recursivas terminan. Comprueba manualmente el árbol o los registros de entrada antes de mirar la consola.
-
-## Ejecuta y valida
-
-```bash
-javac EJ02_Recorridos.java
-java EJ02_Recorridos
-```
-
-**Resultado esperado:**
+**Salida comprobada:**
 
 ```text
 preorden: 8 4 2 6 12 10 14 
@@ -399,106 +288,62 @@ inorden: 2 4 6 8 10 12 14
 postorden: 2 6 4 10 14 12 8
 ```
 
+## T02 — Tarea espejo: Anticipa las tres secuencias de otro BST
 
-**Interpretación:** Los recorridos tienen la misma navegación, pero distinta ubicación temporal de la visita al nodo actual.
+**Enunciado:** Construye raíz 10 con hijos 5 y 15; bajo 5 coloca 3 y 7; bajo 15 coloca 12 y 18. Antes de ejecutar, escribe las tres secuencias y explica en cuál posición se imprime el nodo actual.
 
-**Variación guiada:** Intercambia únicamente la ubicación de la instrucción `System.out.print` en un método y predice la secuencia.
+**Cómo abordar la modificación:** Conserva los métodos; en `main` sustituye los valores del árbol, no las posiciones de impresión. Comprueba que el árbol sigue cumpliendo la propiedad BST.
 
-**Error o caso límite controlado:** No atribuyas el orden ascendente del inorden a cualquier árbol binario: depende de la propiedad BST, que no tiene todo árbol binario.
+**Evidencia que entregarás:** archivo `T02_Recorridos.java`, dibujo de la estructura inicial y final o tabla de decisiones, salida real, salida que anticipaste y un párrafo que justifique por qué la condición/retorno concreto produce el resultado.
 
-**Qué debes poder explicar con tus palabras:** qué representa cada referencia, por qué las condiciones se evalúan en ese orden, qué devuelve el método y por qué la salida demuestra el objetivo.
-
-## T02 — Tarea espejo de EJ02
-
-**Enunciado:** En `T02_Recorridos.java` construye un BST con raíz 20, hijos 10 y 30 e hijos 5 y 15 debajo de 10; ejecuta los tres recorridos y explica dónde se visita 20.
-
-**Archivo para construir:** `T02_Recorridos.java`; parte de la misma estructura de `EJ02_Recorridos.java` y cambia exactamente los valores o condiciones indicados en este enunciado. Reescribe `public class` con el nombre `T02_Recorridos` para poder compilarlo de manera independiente. **Restricción:** no agregar frameworks, no sustituir BST por listas ni usar bibliotecas de machine learning.
-
-**Pista:** revisa cuál es la raíz, dónde se guardan los enlaces y cuál es el orden de ejecución del método que acabas de estudiar. **Predicción:** escribe qué saldrá antes de ejecutar.
-
-**Evidencia:** código Java propio, salida de consola y explicación corta de la decisión más importante. **Criterio de validación:** deben coincidir el razonamiento, las relaciones y el resultado esperado; no basta con que aparezcan números en pantalla.
+**Criterio para autocorregirte:** no te limites a comparar números; explica qué referencia, visita o condición causa cada cambio.
 
 
 ---
 
-# EJ03 — Insertar valores respetando la propiedad BST
+# EJ03 — Insertar sin perder enlaces de un BST
 
-## Objetivo técnico — qué vamos a hacer y aprenderemos
+**Objetivo del ejemplo.** Crear nuevos nodos mediante comparaciones y retornos. En este ejercicio no empezaremos copiando métodos: primero identificaremos el resultado que queremos observar y después justificaremos la creación de cada parte del programa. Cada fragmento siguiente se incorpora **dentro de la clase pública `EJ03_InsertarBST`**; las declaraciones `static` se ubican fuera de `main` y las instrucciones de creación del árbol se colocan dentro de `main`.
 
-En los ejemplos anteriores enlazábamos cada hijo de manera manual. Ahora implementaremos la inserción de un BST para que el árbol se construya a partir de un conjunto de valores y de comparaciones automáticas. Crearemos un método que recibe la raíz de un subárbol, decide entre izquierda y derecha y devuelve la referencia que el padre debe conservar. Luego aplicaremos ese método a siete valores y recorreremos el resultado en inorden. El programa deberá imprimirlos de menor a mayor, lo que nos permitirá verificar la propiedad de búsqueda sin necesidad de dibujar todas las conexiones.
+## Paso 1 — Caso real: insertar valores sin dibujar las conexiones una por una
 
-## Qué problema concreto resolveremos
+Queremos recibir `8,4,12,2,6,10,14` y formar automáticamente un árbol binario de búsqueda. En vez de escribir cada `raiz.izquierda...`, necesitamos una regla reutilizable: si la clave nueva es menor que el nodo actual, exploramos la izquierda; si es mayor, la derecha. En cuanto lleguemos a `null`, encontramos un lugar libre. Al terminar, el inorden debe mostrar `2 4 6 8 10 12 14`. No admitiremos duplicados en este ejemplo.
 
-Enlazar manualmente cada hijo es propenso a errores; necesitamos una regla única para decidir dónde insertar cada valor nuevo.
+## Paso 2 — Representar los nodos y el lugar vacío
 
-**Archivo que crearás:** `EJ03_InsertarBST.java`. **Punto de entrada:** `public static void main(String[] args)`.
+```java
+static class Nodo {
+    int valor;
+    Nodo izquierda, derecha;
+    Nodo(int valor) { this.valor = valor; }
+}
+```
 
-**Antes de construir:** dibuja los enlaces que esperas; cuando el ejercicio trate de eliminación, identifica si el nodo objetivo tiene cero, uno o dos hijos.
+Un nodo tiene un valor que podemos comparar y dos enlaces. Cuando escribimos `Nodo raiz = null`, aún **no existe árbol**; esta referencia vacía será precisamente el primer lugar que el algoritmo deberá llenar. El constructor permite crear el nodo cuando encontremos esa posición. No confundas el valor cero con una raíz inexistente: podríamos almacenar un nodo con valor cero.
 
-### Paso 1 — Dar un punto de retorno a la inserción
-
-**Antes de escribir — qué necesitamos y por qué:** En `EJ03_InsertarBST.java` conserva la misma clase `Nodo`. Crea `insertar` con retorno `Nodo`: debe devolver la raíz —nueva o existente— del subárbol procesado. Si la referencia es nula, encontramos una posición disponible y creamos el nodo.
-
-**Dónde escribirlo:** abre `EJ03_InsertarBST.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
+## Paso 3 — Diseñar el caso base: cuándo crear un nodo
 
 ```java
 static Nodo insertar(Nodo n, int valor) {
     if (n == null) return new Nodo(valor);
 ```
 
-**Qué ha cambiado y cómo lo comprobamos:** Hemos definido una nueva pieza de estructura o comportamiento. Comprueba que los nombres y referencias del fragmento corresponden al árbol que estamos construyendo.
+El método devuelve `Nodo` porque puede **cambiar la referencia que representa la raíz de un subárbol**. `n` es el nodo que comparamos en esta llamada, y `valor` es la clave que queremos agregar. Si `n == null`, ya no existe ningún nodo con el cual comparar: esta posición está libre. `new Nodo(valor)` crea el objeto real y lo devuelve al llamador. El `return` no guarda mágicamente la referencia en el padre: necesita que el llamador la asigne.
 
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
-
-### Paso 2 — Comparar el valor y actualizar una referencia concreta
-
-**Antes de escribir — qué necesitamos y por qué:** Dentro de `insertar`, si el nuevo valor es menor, vuelve a llamar al método sobre el hijo izquierdo y guarda el resultado en `n.izquierda`. Si es mayor, actúa sobre `n.derecha`. La rama `else if` ignora duplicados por decisión explícita; no crea un nodo adicional. Finalmente devuelve `n` para que el padre mantenga el enlace al subárbol completo.
-
-**Dónde escribirlo:** abre `EJ03_InsertarBST.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
+## Paso 4 — Guiar la búsqueda y conservar el enlace retornado
 
 ```java
-if (valor < n.valor) n.izquierda = insertar(n.izquierda, valor);
-else if (valor > n.valor) n.derecha = insertar(n.derecha, valor);
-return n;
+    if (valor < n.valor) n.izquierda = insertar(n.izquierda, valor);
+    else if (valor > n.valor) n.derecha = insertar(n.derecha, valor);
+    return n;
 }
 ```
 
-**Qué ha cambiado y cómo lo comprobamos:** Hemos definido una nueva pieza de estructura o comportamiento. Comprueba que los nombres y referencias del fragmento corresponden al árbol que estamos construyendo.
+La comparación `valor < n.valor` funciona porque un BST mantiene claves menores en el lado izquierdo. Si es mayor, elegimos la derecha. No creamos nodos en cada comparación: descendemos hasta hallar `null`. La **asignación** `n.izquierda = insertar(...)` es la pieza crítica: si insertar creó un objeto, su referencia debe quedar en el campo izquierdo de su padre. Si omitimos el `=`, el nuevo nodo podría crearse pero quedar sin conexión con el árbol. `return n` devuelve la raíz del subárbol ya actualizado a la llamada anterior. Los valores iguales no se insertan porque ambas condiciones son falsas.
 
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
+**Traza de 6:** 6<8 → izquierda a 4; 6>4 → derecha a `null`; allí se crea Nodo(6); el retorno actualiza `4.derecha` y luego vuelve 4 y vuelve 8. Dibuja estas referencias antes de compilar.
 
-### Paso 3 — Preparar un recorrido para comprobar el orden
-
-**Antes de escribir — qué necesitamos y por qué:** Añade el método `inorden` después de insertar. Primero visita izquierda, luego imprime y finalmente visita derecha. Este método es nuestra prueba de observación: si el árbol preservó la propiedad BST, la salida aparecerá ascendente.
-
-**Dónde escribirlo:** abre `EJ03_InsertarBST.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
-
-```java
-static void inorden(Nodo n) {
-    if (n == null) return;
-    inorden(n.izquierda);
-    System.out.print(n.valor + " ");
-    inorden(n.derecha);
-}
-```
-
-**Qué ha cambiado y cómo lo comprobamos:** Ahora hay una nueva parte que encaja con el programa y habilita la siguiente comprobación.
-
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
-
-### Paso 4 — Insertar desde una raíz inicialmente vacía
-
-**Antes de escribir — qué necesitamos y por qué:** En `main` define `Nodo raiz = null`, recorre el arreglo de números y recuerda asignar el resultado de `insertar` a `raiz`. La primera llamada crea la raíz 8; las demás descienden por comparaciones. El bucle `for (int valor : ...)` toma un elemento por iteración.
-
-**Dónde escribirlo:** abre `EJ03_InsertarBST.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
+## Paso 5 — Por qué también actualizamos la raíz en main
 
 ```java
 Nodo raiz = null;
@@ -507,15 +352,15 @@ for (int valor : new int[]{8, 4, 12, 2, 6, 10, 14}) {
 }
 ```
 
-**Qué ha cambiado y cómo lo comprobamos:** Ahora hay una nueva parte que encaja con el programa y habilita la siguiente comprobación.
+El ciclo `for-each` toma una clave en cada iteración. La primera vez `raiz` vale `null`, así que `insertar` devuelve un objeto con clave 8. Si escribiéramos solo `insertar(raiz, valor)` y no guardáramos el retorno, `raiz` seguiría `null` tras la primera inserción. Después del primer valor el enlace principal ya existe y las llamadas recursivas actualizan hijos. Predice la forma final antes de ejecutar el inorden.
 
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
+## Relacionar los métodos con la ejecución real
 
-## Auditoría de la construcción
+**Cómo verificamos la estructura.** `inorden` es un recorrido independiente que imprime izquierda, nodo y derecha. Lo usamos como prueba externa: si el BST preservó sus comparaciones, la secuencia debe quedar ascendente. La salida ascendente es evidencia útil, aunque por sí sola no demuestra todas las referencias; revisa también el dibujo construido. `System.out.print("BST: ")` etiqueta la salida y `System.out.println()` cierra la línea.
 
-Antes de compilar, verifica que `public class EJ03_InsertarBST` coincida con `EJ03_InsertarBST.java`, que cada `if` tenga el retorno o bloque previsto, que los métodos estén fuera de `main` y que las referencias `izquierda` y `derecha` conserven sus papeles. La consolidación siguiente incluye la estructura sintáctica que rodea los microbloques, los recorridos reutilizados y las instrucciones de impresión: no deben tratarse como piezas mágicas; léelas en el orden de ejecución y localiza las llamadas introducidas.
+## Código completo para comprobar el ejemplo
 
-## Código completo al terminar EJ03
+Después de comprender los fragmentos, consolídalos en un solo archivo llamado **`EJ03_InsertarBST.java`**. Este es el código final verificable; **no** lo escribas antes de desarrollar y explicar las decisiones anteriores.
 
 ```java
 public class EJ03_InsertarBST {
@@ -546,67 +391,38 @@ public class EJ03_InsertarBST {
 }
 ```
 
+## Predicción y resultado del programa
 
-## Antes de ejecutar: predicción
+Antes de ejecutar, dibuja el estado del árbol o de las condiciones. Explica al compañero qué ocurrirá al alcanzar `null`, cómo regresa la llamada recursiva cuando corresponda y qué salida debe imprimir el método.
 
-Anticipa qué información aparecerá, qué dato desaparecerá si hay eliminación y por qué las llamadas recursivas terminan. Comprueba manualmente el árbol o los registros de entrada antes de mirar la consola.
-
-## Ejecuta y valida
-
-```bash
-javac EJ03_InsertarBST.java
-java EJ03_InsertarBST
-```
-
-**Resultado esperado:**
+**Salida comprobada:**
 
 ```text
 BST: 2 4 6 8 10 12 14
 ```
 
+## T03 — Tarea espejo: Construye otro BST con inserción recursiva
 
-**Interpretación:** La inserción no modifica arbitrariamente todo el árbol: actualiza la rama explorada y devuelve cada raíz de subárbol para conservar las referencias.
+**Enunciado:** Inserta en este orden 15, 8, 22, 4, 11, 19, 27. Explica qué enlace recibe el `Nodo(11)` al regresar desde `null`.
 
-**Variación guiada:** Introduce el valor 8 dos veces en el arreglo de EJ03: razona por qué el programa lo imprime solo una vez.
+**Cómo abordar la modificación:** Cambia únicamente el arreglo de valores en `main`; la lógica genérica se conserva. La clave 11 se crea cuando `8.derecha` es null y el retorno lo enlaza.
 
-**Error o caso límite controlado:** Si llamas `insertar(raiz, valor)` sin guardar su retorno, el primer nodo creado cuando la raíz es `null` se pierde y la salida permanece vacía.
+**Evidencia que entregarás:** archivo `T03_InsertarBST.java`, dibujo de la estructura inicial y final o tabla de decisiones, salida real, salida que anticipaste y un párrafo que justifique por qué la condición/retorno concreto produce el resultado.
 
-**Qué debes poder explicar con tus palabras:** qué representa cada referencia, por qué las condiciones se evalúan en ese orden, qué devuelve el método y por qué la salida demuestra el objetivo.
-
-## T03 — Tarea espejo de EJ03
-
-**Enunciado:** En `T03_InsertarBST.java` inserta en este orden 15, 8, 22, 4, 11, 19 y 27; predice la raíz y muestra el recorrido inorden.
-
-**Archivo para construir:** `T03_InsertarBST.java`; parte de la misma estructura de `EJ03_InsertarBST.java` y cambia exactamente los valores o condiciones indicados en este enunciado. Reescribe `public class` con el nombre `T03_InsertarBST` para poder compilarlo de manera independiente. **Restricción:** no agregar frameworks, no sustituir BST por listas ni usar bibliotecas de machine learning.
-
-**Pista:** revisa cuál es la raíz, dónde se guardan los enlaces y cuál es el orden de ejecución del método que acabas de estudiar. **Predicción:** escribe qué saldrá antes de ejecutar.
-
-**Evidencia:** código Java propio, salida de consola y explicación corta de la decisión más importante. **Criterio de validación:** deben coincidir el razonamiento, las relaciones y el resultado esperado; no basta con que aparezcan números en pantalla.
+**Criterio para autocorregirte:** no te limites a comparar números; explica qué referencia, visita o condición causa cada cambio.
 
 
 ---
 
-# EJ04 — Eliminar una hoja del BST
+# EJ04 — Eliminar una hoja sin perder el árbol
 
-## Objetivo técnico — qué vamos a hacer y aprenderemos
+**Objetivo del ejemplo.** Comprender por qué un enlace puede convertirse en null. En este ejercicio no empezaremos copiando métodos: primero identificaremos el resultado que queremos observar y después justificaremos la creación de cada parte del programa. Cada fragmento siguiente se incorpora **dentro de la clase pública `EJ04_EliminarHoja`**; las declaraciones `static` se ubican fuera de `main` y las instrucciones de creación del árbol se colocan dentro de `main`.
 
-Aprenderemos a eliminar un nodo hoja de un árbol binario de búsqueda sin alterar las relaciones entre los demás nodos. Partiremos de la función de inserción ya trabajada, añadiremos un método general de eliminación que busca el valor y retorna la referencia que el padre debe conservar, y aplicaremos específicamente el caso de una hoja. Al borrar el 2, su referencia pasa a `null`; comprobaremos con recorridos inorden que el 2 desapareció y que los demás números mantienen su orden. Comprenderemos también por qué el mismo método contiene ramas para otros casos que practicaremos después.
+## Paso 1 — Caso real: quitar una hoja sin tocar sus vecinos
 
-## Qué problema concreto resolveremos
+En un BST de siete claves (`8,4,12,2,6,10,14`) queremos eliminar **2**. El nodo 2 está unido como hijo izquierdo de 4 y no tiene descendientes. Esperamos que 4 deje de apuntar a 2, pero que el resto de las relaciones sobreviva. El inorden debe cambiar de `2 4 6 8 10 12 14` a `4 6 8 10 12 14`. El desafío no es borrar un número impreso, sino modificar **el enlace correcto**.
 
-Una hoja no tiene hijos; al borrarla debemos hacer que el padre deje de apuntar a ella, sin desconectar los otros nodos.
-
-**Archivo que crearás:** `EJ04_EliminarHoja.java`. **Punto de entrada:** `public static void main(String[] args)`.
-
-**Antes de construir:** dibuja los enlaces que esperas; cuando el ejercicio trate de eliminación, identifica si el nodo objetivo tiene cero, uno o dos hijos.
-
-### Paso 1 — Preparar el mismo BST y reutilizar inserción
-
-**Antes de escribir — qué necesitamos y por qué:** En este archivo independiente escribe `Nodo` e `insertar` exactamente como se muestran en el código completo. `Nodo` conserva valor y dos enlaces; `insertar` desciende a izquierda/derecha y devuelve la raíz actualizada. También incorpora `inorden`, que recorrerá el árbol antes y después para que podamos observar la modificación.
-
-**Dónde escribirlo:** abre `EJ04_EliminarHoja.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
+## Paso 2 — Aprovechar la inserción BST para armar la estructura
 
 ```java
 static Nodo insertar(Nodo n, int v) {
@@ -617,17 +433,9 @@ static Nodo insertar(Nodo n, int v) {
 }
 ```
 
-**Qué ha cambiado y cómo lo comprobamos:** Hemos definido una nueva pieza de estructura o comportamiento. Comprueba que los nombres y referencias del fragmento corresponden al árbol que estamos construyendo.
+Reutilizamos la lógica conceptual de EJ03: si una referencia es `null` la llenamos con un nodo nuevo, y cada llamada devuelve la raíz del subárbol para conservar el enlace. Esta preparación es importante: **el mismo mecanismo de retornar referencias** permitirá más adelante eliminarlas. Al ejecutar inserciones iniciales obtenemos la estructura que vamos a modificar, no siete nodos independientes.
 
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
-
-### Paso 2 — Buscar el nodo objetivo sin romper enlaces
-
-**Antes de escribir — qué necesitamos y por qué:** Crea `eliminar` con retorno `Nodo` después de `insertar`. Cuando `n == null`, el dato no está en esa rama. Las comparaciones `v < n.valor` y `v > n.valor` guían la búsqueda; al reasignar `n.izquierda` o `n.derecha` conservamos el resultado de la llamada recursiva. El `else` significa que hemos encontrado exactamente el nodo a eliminar.
-
-**Dónde escribirlo:** abre `EJ04_EliminarHoja.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
+## Paso 3 — Buscar el dato: por qué comparar y por qué detenerse en null
 
 ```java
 static Nodo eliminar(Nodo n, int v) {
@@ -637,88 +445,38 @@ static Nodo eliminar(Nodo n, int v) {
     else {
 ```
 
-**Qué ha cambiado y cómo lo comprobamos:** Hemos definido una nueva pieza de estructura o comportamiento. Comprueba que los nombres y referencias del fragmento corresponden al árbol que estamos construyendo.
+`n` es la raíz del subárbol actual y `v` la clave que debemos encontrar. Si `n == null`, llegamos a una rama sin nodo: esa ruta no contiene el valor y debemos regresar sin acceder a `n.valor`. Para buscar 2 comparamos primero con 8 (menor, izquierda), luego con 4 (menor, izquierda), hasta encontrar 2. Guardamos `n.izquierda = eliminar(...)` porque **el hijo puede haber desaparecido**: el padre debe recibir y conservar la nueva referencia. `else` significa que las dos comparaciones fallaron y, por lo tanto, encontramos la clave buscada (sin duplicados).
 
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
-
-### Paso 3 — Resolver los casos cero o un hijo mediante retorno
-
-**Antes de escribir — qué necesitamos y por qué:** Dentro del `else` primero comprueba si falta el hijo izquierdo: retorna el derecho, que puede ser `null` cuando es una hoja. Si existe el izquierdo pero falta el derecho, retorna el izquierdo. De este modo, el padre recibe directamente la referencia al hijo que permanece, o `null` si ya no hay ninguno.
-
-**Dónde escribirlo:** abre `EJ04_EliminarHoja.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
+## Paso 4 — Resolver el caso hoja mediante el retorno
 
 ```java
-if (n.izquierda == null) return n.derecha;
-if (n.derecha == null) return n.izquierda;
+        if (n.izquierda == null) return n.derecha;
+        if (n.derecha == null) return n.izquierda;
 ```
 
-**Qué ha cambiado y cómo lo comprobamos:** Ahora hay una nueva parte que encaja con el programa y habilita la siguiente comprobación.
+Para la hoja 2 ambos campos son `null`. Al evaluar la primera condición, es verdadera y devuelve `n.derecha`, que **también es null**. Así la llamada anterior asigna `4.izquierda = null` y el nodo 2 deja de ser alcanzable desde la raíz. No es necesario «borrar» manualmente un objeto; Java puede recuperar los objetos sin referencias accesibles. Las dos líneas también cubren los casos de un único hijo; todavía no los necesitamos para el valor 2, pero el método general los contempla.
 
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
-
-### Paso 4 — Conservar el caso de dos hijos con sucesor inorden
-
-**Antes de escribir — qué necesitamos y por qué:** Solo si ambos hijos existen, comienza en `n.derecha`, desciende a la izquierda hasta hallar el menor valor de ese subárbol (sucesor), copia su valor al nodo encontrado y elimina la copia de la rama derecha. Estas líneas completan la implementación general y se activan únicamente cuando el nodo eliminado tiene dos hijos.
-
-**Dónde escribirlo:** abre `EJ04_EliminarHoja.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
+## Paso 5 — Completar la eliminación general sin confundir casos
 
 ```java
-Nodo sucesor = n.derecha;
-while (sucesor.izquierda != null) sucesor = sucesor.izquierda;
-n.valor = sucesor.valor;
-n.derecha = eliminar(n.derecha, sucesor.valor);
-```
-
-**Qué ha cambiado y cómo lo comprobamos:** Ahora hay una nueva parte que encaja con el programa y habilita la siguiente comprobación.
-
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
-
-### Paso 5 — Cerrar el método y conservar la nueva raíz
-
-**Antes de escribir — qué necesitamos y por qué:** Después del cierre de `else`, devuelve `n` y cierra `eliminar`. El retorno es importante también en `main`: una eliminación puede reemplazar la propia raíz del árbol. Por eso la llamada correcta es `raiz = eliminar(raiz, objetivo)`.
-
-**Dónde escribirlo:** abre `EJ04_EliminarHoja.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
-
-```java
-return n;
+        Nodo sucesor = n.derecha;
+        while (sucesor.izquierda != null) sucesor = sucesor.izquierda;
+        n.valor = sucesor.valor;
+        n.derecha = eliminar(n.derecha, sucesor.valor);
+    }
+    return n;
 }
 ```
 
-**Qué ha cambiado y cómo lo comprobamos:** Ahora hay una nueva parte que encaja con el programa y habilita la siguiente comprobación.
+Estas líneas solo se alcanzan si el nodo encontrado tiene **ambos hijos**: no se usan al borrar 2. Elegimos el sucesor (menor valor del subárbol derecho) y eliminamos su posición original, conservando el orden BST. Se incluyen para que `eliminar` sea un método consistente que usaremos en EJ05 y EJ06. Para el caso hoja, lo importante es el retorno `null` hacia el padre, que actualiza su enlace izquierdo.
 
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
+## Relacionar los métodos con la ejecución real
 
-### Paso 6 — Ejecutar la operación concreta y comprobar el antes/después
+**Validación antes y después.** Las llamadas a `inorden(raiz)` imprimen los valores accesibles desde la raíz. `raiz = eliminar(raiz, 2)` conserva la referencia devuelta incluso si la raíz misma pudiera cambiar; para esta hoja 2, la raíz sigue siendo 8. El primer listado contiene 2 y el segundo no; 4, 6, 8, 10, 12 y 14 deben permanecer.
 
-**Antes de escribir — qué necesitamos y por qué:** En `main` inserta los valores [8, 4, 12, 2, 6, 10, 14] y muestra el inorden antes de borrar. Invoca `raiz = eliminar(raiz, 2)`: el árbol resultante puede cambiar su raíz y por eso guardamos el retorno. Repite el inorden y compara el conjunto de valores sin confundir la visita ascendente con un dibujo de enlaces.
+## Código completo para comprobar el ejemplo
 
-**Dónde escribirlo:** abre `EJ04_EliminarHoja.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
-
-```java
-Nodo raiz = null;
-for (int v : new int[]{8, 4, 12, 2, 6, 10, 14}) raiz = insertar(raiz, v);
-System.out.print("antes: "); inorden(raiz); System.out.println();
-raiz = eliminar(raiz, 2);
-System.out.print("despues: "); inorden(raiz); System.out.println();
-```
-
-**Qué ha cambiado y cómo lo comprobamos:** Ahora hay una nueva parte que encaja con el programa y habilita la siguiente comprobación.
-
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
-
-## Auditoría de la construcción
-
-Antes de compilar, verifica que `public class EJ04_EliminarHoja` coincida con `EJ04_EliminarHoja.java`, que cada `if` tenga el retorno o bloque previsto, que los métodos estén fuera de `main` y que las referencias `izquierda` y `derecha` conserven sus papeles. La consolidación siguiente incluye la estructura sintáctica que rodea los microbloques, los recorridos reutilizados y las instrucciones de impresión: no deben tratarse como piezas mágicas; léelas en el orden de ejecución y localiza las llamadas introducidas.
-
-## Código completo al terminar EJ04
+Después de comprender los fragmentos, consolídalos en un solo archivo llamado **`EJ04_EliminarHoja.java`**. Este es el código final verificable; **no** lo escribas antes de desarrollar y explicar las decisiones anteriores.
 
 ```java
 public class EJ04_EliminarHoja {
@@ -763,89 +521,39 @@ public class EJ04_EliminarHoja {
 }
 ```
 
+## Predicción y resultado del programa
 
-## Antes de ejecutar: predicción
+Antes de ejecutar, dibuja el estado del árbol o de las condiciones. Explica al compañero qué ocurrirá al alcanzar `null`, cómo regresa la llamada recursiva cuando corresponda y qué salida debe imprimir el método.
 
-Anticipa qué información aparecerá, qué dato desaparecerá si hay eliminación y por qué las llamadas recursivas terminan. Comprueba manualmente el árbol o los registros de entrada antes de mirar la consola.
-
-## Ejecuta y valida
-
-```bash
-javac EJ04_EliminarHoja.java
-java EJ04_EliminarHoja
-```
-
-**Resultado esperado:**
+**Salida comprobada:**
 
 ```text
 antes: 2 4 6 8 10 12 14 
 despues: 4 6 8 10 12 14
 ```
 
+## T04 — Tarea espejo: Quita otra hoja y dibuja el enlace eliminado
 
-**Interpretación:** En una hoja, ambos hijos son nulos; retornar `n.derecha` equivale a devolver `null` y limpia el enlace del padre.
+**Enunciado:** Del árbol inicial elimina la hoja 14. Escribe el inorden esperado y explica qué referencia pasa a `null`.
 
-**Variación guiada:** Elimina 14 en lugar de 2 y compara qué rama del árbol queda afectada.
+**Cómo abordar la modificación:** Sustituye `eliminar(raiz, 2)` por `eliminar(raiz, 14)`. No modifiques la lógica general ni los nodos iniciales.
 
-**Error o caso límite controlado:** No uses `n = null` sin devolver y reatribuir la referencia en el nivel superior: el padre conservaría el enlace antiguo.
+**Evidencia que entregarás:** archivo `T04_EliminarHoja.java`, dibujo de la estructura inicial y final o tabla de decisiones, salida real, salida que anticipaste y un párrafo que justifique por qué la condición/retorno concreto produce el resultado.
 
-**Qué debes poder explicar con tus palabras:** qué representa cada referencia, por qué las condiciones se evalúan en ese orden, qué devuelve el método y por qué la salida demuestra el objetivo.
-
-## T04 — Tarea espejo de EJ04
-
-**Enunciado:** Elimina el nodo hoja 5 de `T04_EliminarHoja.java` y comprueba que la referencia correspondiente desaparece mientras el resto del inorden permanece ascendente.
-
-**Archivo para construir:** `T04_EliminarHoja.java`; parte de la misma estructura de `EJ04_EliminarHoja.java` y cambia exactamente los valores o condiciones indicados en este enunciado. Reescribe `public class` con el nombre `T04_EliminarHoja` para poder compilarlo de manera independiente. **Restricción:** no agregar frameworks, no sustituir BST por listas ni usar bibliotecas de machine learning.
-
-**Pista:** revisa cuál es la raíz, dónde se guardan los enlaces y cuál es el orden de ejecución del método que acabas de estudiar. **Predicción:** escribe qué saldrá antes de ejecutar.
-
-**Evidencia:** código Java propio, salida de consola y explicación corta de la decisión más importante. **Criterio de validación:** deben coincidir el razonamiento, las relaciones y el resultado esperado; no basta con que aparezcan números en pantalla.
+**Criterio para autocorregirte:** no te limites a comparar números; explica qué referencia, visita o condición causa cada cambio.
 
 
 ---
 
-# EJ05 — Eliminar un nodo con un hijo
+# EJ05 — Eliminar un nodo y conservar su único hijo
 
-## Objetivo técnico — qué vamos a hacer y aprenderemos
+**Objetivo del ejemplo.** Reconectar un enlace sin dejar descendientes desconectados. En este ejercicio no empezaremos copiando métodos: primero identificaremos el resultado que queremos observar y después justificaremos la creación de cada parte del programa. Cada fragmento siguiente se incorpora **dentro de la clase pública `EJ05_EliminarUnHijo`**; las declaraciones `static` se ubican fuera de `main` y las instrucciones de creación del árbol se colocan dentro de `main`.
 
-Eliminaremos un nodo que tiene exactamente un hijo, un caso distinto de borrar una hoja porque existe un subárbol que debe mantenerse conectado. Construiremos un BST donde 10 tiene como único hijo derecho a 11 y usaremos la rama de eliminación que devuelve ese hijo al padre. Después compararemos las salidas antes y después para verificar que 10 desaparece, 11 permanece y las demás relaciones de búsqueda se conservan. El objetivo no es memorizar una condición, sino explicar por qué devolver la referencia del hijo sustituye correctamente al nodo eliminado.
+## Paso 1 — Caso real: retirar 10 sin sacrificar 11
 
-## Qué problema concreto resolveremos
+Insertamos `8,4,12,2,6,10,14,11`. El nodo 10 tiene un único hijo, 11, por la derecha. Queremos eliminar 10, **pero conservar 11** como hijo izquierdo de 12. Si devolviéramos `null` como cuando borrábamos la hoja 2, perderíamos también la conexión hacia 11. El resultado inorden debe pasar de `2 4 6 8 10 11 12 14` a `2 4 6 8 11 12 14`.
 
-Eliminar directamente el nodo 10 sin reconectar a 11 provocaría que se perdiera una parte válida del árbol.
-
-**Archivo que crearás:** `EJ05_EliminarUnHijo.java`. **Punto de entrada:** `public static void main(String[] args)`.
-
-**Antes de construir:** dibuja los enlaces que esperas; cuando el ejercicio trate de eliminación, identifica si el nodo objetivo tiene cero, uno o dos hijos.
-
-### Paso 1 — Preparar el mismo BST y reutilizar inserción
-
-**Antes de escribir — qué necesitamos y por qué:** En este archivo independiente escribe `Nodo` e `insertar` exactamente como se muestran en el código completo. `Nodo` conserva valor y dos enlaces; `insertar` desciende a izquierda/derecha y devuelve la raíz actualizada. También incorpora `inorden`, que recorrerá el árbol antes y después para que podamos observar la modificación.
-
-**Dónde escribirlo:** abre `EJ05_EliminarUnHijo.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
-
-```java
-static Nodo insertar(Nodo n, int v) {
-    if (n == null) return new Nodo(v);
-    if (v < n.valor) n.izquierda = insertar(n.izquierda, v);
-    else if (v > n.valor) n.derecha = insertar(n.derecha, v);
-    return n;
-}
-```
-
-**Qué ha cambiado y cómo lo comprobamos:** Hemos definido una nueva pieza de estructura o comportamiento. Comprueba que los nombres y referencias del fragmento corresponden al árbol que estamos construyendo.
-
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
-
-### Paso 2 — Buscar el nodo objetivo sin romper enlaces
-
-**Antes de escribir — qué necesitamos y por qué:** Crea `eliminar` con retorno `Nodo` después de `insertar`. Cuando `n == null`, el dato no está en esa rama. Las comparaciones `v < n.valor` y `v > n.valor` guían la búsqueda; al reasignar `n.izquierda` o `n.derecha` conservamos el resultado de la llamada recursiva. El `else` significa que hemos encontrado exactamente el nodo a eliminar.
-
-**Dónde escribirlo:** abre `EJ05_EliminarUnHijo.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
+## Paso 2 — Crear y localizar: mantener la propiedad BST
 
 ```java
 static Nodo eliminar(Nodo n, int v) {
@@ -855,88 +563,38 @@ static Nodo eliminar(Nodo n, int v) {
     else {
 ```
 
-**Qué ha cambiado y cómo lo comprobamos:** Hemos definido una nueva pieza de estructura o comportamiento. Comprueba que los nombres y referencias del fragmento corresponden al árbol que estamos construyendo.
+Reutilizamos la clase `Nodo` y el método `insertar` del ejemplo anterior. `eliminar` debe **devolver una referencia** porque la raíz del subárbol podría cambiar. Para buscar 10, desde 8 vamos a la derecha (12) y luego a la izquierda (10). Cada padre conservará la referencia que le retorne su hijo. La comparación con `null` impide acceder a datos inexistentes y representa también la búsqueda infructuosa. Cuando encontramos 10 entramos en `else` y examinamos sus hijos.
 
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
-
-### Paso 3 — Resolver los casos cero o un hijo mediante retorno
-
-**Antes de escribir — qué necesitamos y por qué:** Dentro del `else` primero comprueba si falta el hijo izquierdo: retorna el derecho, que puede ser `null` cuando es una hoja. Si existe el izquierdo pero falta el derecho, retorna el izquierdo. De este modo, el padre recibe directamente la referencia al hijo que permanece, o `null` si ya no hay ninguno.
-
-**Dónde escribirlo:** abre `EJ05_EliminarUnHijo.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
+## Paso 3 — Reconectar: devolver el hijo superviviente
 
 ```java
-if (n.izquierda == null) return n.derecha;
-if (n.derecha == null) return n.izquierda;
+        if (n.izquierda == null) return n.derecha;
+        if (n.derecha == null) return n.izquierda;
 ```
 
-**Qué ha cambiado y cómo lo comprobamos:** Ahora hay una nueva parte que encaja con el programa y habilita la siguiente comprobación.
+Como el 10 **no tiene hijo izquierdo**, la primera condición es verdadera; ahora `n.derecha` no es `null`, sino la referencia hacia el objeto 11. Por lo tanto, devolvemos **11**. Al regresar a la llamada que estaba en 12 se ejecuta `12.izquierda = referenciaA11`; el enlace deja de apuntar a 10 y pasa a apuntar a 11. La rama entera permanece conectada. Si el único hijo hubiera sido el izquierdo, la segunda condición haría la operación simétrica. Este es el contraste central con EJ04: la misma línea puede devolver `null` o un nodo real dependiendo del estado de los hijos.
 
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
-
-### Paso 4 — Conservar el caso de dos hijos con sucesor inorden
-
-**Antes de escribir — qué necesitamos y por qué:** Solo si ambos hijos existen, comienza en `n.derecha`, desciende a la izquierda hasta hallar el menor valor de ese subárbol (sucesor), copia su valor al nodo encontrado y elimina la copia de la rama derecha. Estas líneas completan la implementación general y se activan únicamente cuando el nodo eliminado tiene dos hijos.
-
-**Dónde escribirlo:** abre `EJ05_EliminarUnHijo.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
+## Paso 4 — Por qué siguen existiendo las líneas del sucesor
 
 ```java
-Nodo sucesor = n.derecha;
-while (sucesor.izquierda != null) sucesor = sucesor.izquierda;
-n.valor = sucesor.valor;
-n.derecha = eliminar(n.derecha, sucesor.valor);
-```
-
-**Qué ha cambiado y cómo lo comprobamos:** Ahora hay una nueva parte que encaja con el programa y habilita la siguiente comprobación.
-
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
-
-### Paso 5 — Cerrar el método y conservar la nueva raíz
-
-**Antes de escribir — qué necesitamos y por qué:** Después del cierre de `else`, devuelve `n` y cierra `eliminar`. El retorno es importante también en `main`: una eliminación puede reemplazar la propia raíz del árbol. Por eso la llamada correcta es `raiz = eliminar(raiz, objetivo)`.
-
-**Dónde escribirlo:** abre `EJ05_EliminarUnHijo.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
-
-```java
-return n;
+        Nodo sucesor = n.derecha;
+        while (sucesor.izquierda != null) sucesor = sucesor.izquierda;
+        n.valor = sucesor.valor;
+        n.derecha = eliminar(n.derecha, sucesor.valor);
+    }
+    return n;
 }
 ```
 
-**Qué ha cambiado y cómo lo comprobamos:** Ahora hay una nueva parte que encaja con el programa y habilita la siguiente comprobación.
+El bloque de sucesor solo aplica cuando el nodo encontrado tiene **dos hijos**. No interviene al borrar 10, porque ya devolvimos 11. `return n` devuelve las raíces de los subárboles que no fueron reemplazadas. Comprueba el dibujo de enlaces antes y después: el valor 11 debe seguir en el subárbol izquierdo de 12 y continuar siendo mayor que 8.
 
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
+## Relacionar los métodos con la ejecución real
 
-### Paso 6 — Ejecutar la operación concreta y comprobar el antes/después
+**Validación antes y después.** El método `insertar` construye el BST tal como en EJ03 y `inorden` muestra sus claves. `raiz = eliminar(raiz, 10)` captura el retorno porque una eliminación puede alterar la raíz de cualquier subárbol, aunque en este caso la raíz general sigue en 8. Confirma específicamente el enlace `12.izquierda → 11`, no solo la ausencia del número 10 en la impresión.
 
-**Antes de escribir — qué necesitamos y por qué:** En `main` inserta los valores [8, 4, 12, 2, 6, 10, 14, 11] y muestra el inorden antes de borrar. Invoca `raiz = eliminar(raiz, 10)`: el árbol resultante puede cambiar su raíz y por eso guardamos el retorno. Repite el inorden y compara el conjunto de valores sin confundir la visita ascendente con un dibujo de enlaces.
+## Código completo para comprobar el ejemplo
 
-**Dónde escribirlo:** abre `EJ05_EliminarUnHijo.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
-
-```java
-Nodo raiz = null;
-for (int v : new int[]{8, 4, 12, 2, 6, 10, 14, 11}) raiz = insertar(raiz, v);
-System.out.print("antes: "); inorden(raiz); System.out.println();
-raiz = eliminar(raiz, 10);
-System.out.print("despues: "); inorden(raiz); System.out.println();
-```
-
-**Qué ha cambiado y cómo lo comprobamos:** Ahora hay una nueva parte que encaja con el programa y habilita la siguiente comprobación.
-
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
-
-## Auditoría de la construcción
-
-Antes de compilar, verifica que `public class EJ05_EliminarUnHijo` coincida con `EJ05_EliminarUnHijo.java`, que cada `if` tenga el retorno o bloque previsto, que los métodos estén fuera de `main` y que las referencias `izquierda` y `derecha` conserven sus papeles. La consolidación siguiente incluye la estructura sintáctica que rodea los microbloques, los recorridos reutilizados y las instrucciones de impresión: no deben tratarse como piezas mágicas; léelas en el orden de ejecución y localiza las llamadas introducidas.
-
-## Código completo al terminar EJ05
+Después de comprender los fragmentos, consolídalos en un solo archivo llamado **`EJ05_EliminarUnHijo.java`**. Este es el código final verificable; **no** lo escribas antes de desarrollar y explicar las decisiones anteriores.
 
 ```java
 public class EJ05_EliminarUnHijo {
@@ -981,89 +639,39 @@ public class EJ05_EliminarUnHijo {
 }
 ```
 
+## Predicción y resultado del programa
 
-## Antes de ejecutar: predicción
+Antes de ejecutar, dibuja el estado del árbol o de las condiciones. Explica al compañero qué ocurrirá al alcanzar `null`, cómo regresa la llamada recursiva cuando corresponda y qué salida debe imprimir el método.
 
-Anticipa qué información aparecerá, qué dato desaparecerá si hay eliminación y por qué las llamadas recursivas terminan. Comprueba manualmente el árbol o los registros de entrada antes de mirar la consola.
-
-## Ejecuta y valida
-
-```bash
-javac EJ05_EliminarUnHijo.java
-java EJ05_EliminarUnHijo
-```
-
-**Resultado esperado:**
+**Salida comprobada:**
 
 ```text
 antes: 2 4 6 8 10 11 12 14 
 despues: 2 4 6 8 11 12 14
 ```
 
+## T05 — Tarea espejo: Conserva el único hijo izquierdo al borrar 14
 
-**Interpretación:** El padre no necesita conocer todos los descendientes: conserva el subárbol que retorna la llamada de eliminación.
+**Enunciado:** Inserta `8,4,12,2,6,10,14,13` y elimina 14, que tiene un único hijo izquierdo 13. Dibuja antes/después y señala qué nodo sustituye el enlace derecho de 12.
 
-**Variación guiada:** Prueba a eliminar un nodo con un único hijo izquierdo y explica qué `return` se ejecuta.
+**Cómo abordar la modificación:** Ajusta el arreglo de inserción para incluir 13 y cambia el objetivo de eliminación a 14. Se ejecutará `if (n.derecha == null) return n.izquierda`.
 
-**Error o caso límite controlado:** Si retornas `null` cuando existe un hijo, se pierde el subárbol completo; debes retornar la referencia al hijo sobreviviente.
+**Evidencia que entregarás:** archivo `T05_EliminarUnHijo.java`, dibujo de la estructura inicial y final o tabla de decisiones, salida real, salida que anticipaste y un párrafo que justifique por qué la condición/retorno concreto produce el resultado.
 
-**Qué debes poder explicar con tus palabras:** qué representa cada referencia, por qué las condiciones se evalúan en ese orden, qué devuelve el método y por qué la salida demuestra el objetivo.
-
-## T05 — Tarea espejo de EJ05
-
-**Enunciado:** En `T05_EliminarUnHijo.java`, elimina 15: su único hijo izquierdo, 12, debe ocupar su lugar en el enlace que sale de 10.
-
-**Archivo para construir:** `T05_EliminarUnHijo.java`; parte de la misma estructura de `EJ05_EliminarUnHijo.java` y cambia exactamente los valores o condiciones indicados en este enunciado. Reescribe `public class` con el nombre `T05_EliminarUnHijo` para poder compilarlo de manera independiente. **Restricción:** no agregar frameworks, no sustituir BST por listas ni usar bibliotecas de machine learning.
-
-**Pista:** revisa cuál es la raíz, dónde se guardan los enlaces y cuál es el orden de ejecución del método que acabas de estudiar. **Predicción:** escribe qué saldrá antes de ejecutar.
-
-**Evidencia:** código Java propio, salida de consola y explicación corta de la decisión más importante. **Criterio de validación:** deben coincidir el razonamiento, las relaciones y el resultado esperado; no basta con que aparezcan números en pantalla.
+**Criterio para autocorregirte:** no te limites a comparar números; explica qué referencia, visita o condición causa cada cambio.
 
 
 ---
 
 # EJ06 — Eliminar un nodo con dos hijos usando sucesor
 
-## Objetivo técnico — qué vamos a hacer y aprenderemos
+**Objetivo del ejemplo.** Sustituir una clave y eliminar su antigua ubicación. En este ejercicio no empezaremos copiando métodos: primero identificaremos el resultado que queremos observar y después justificaremos la creación de cada parte del programa. Cada fragmento siguiente se incorpora **dentro de la clase pública `EJ06_EliminarDosHijos`**; las declaraciones `static` se ubican fuera de `main` y las instrucciones de creación del árbol se colocan dentro de `main`.
 
-En este ejercicio eliminaremos una raíz con dos hijos, el caso que exige una decisión adicional. No podemos devolver uno de los hijos sin considerar el otro, porque se perdería parte de la estructura. Por eso localizaremos el sucesor inorden, es decir, el valor mínimo del subárbol derecho; copiaremos ese valor en la raíz y eliminaremos la ocurrencia original del sucesor. A continuación imprimiremos el inorden para demostrar que el valor 8 desapareció y los restantes permanecen ordenados. Diferenciaremos explícitamente este método de la alternativa con predecesor, que busca el máximo del subárbol izquierdo.
+## Paso 1 — Caso real: eliminar la raíz con dos ramas
 
-## Qué problema concreto resolveremos
+Partimos del BST `8,4,12,2,6,10,14` y ahora eliminamos **8**, que es raíz y tiene dos hijos. No podemos devolver simplemente 4 ni 12 sin tratar con cuidado los demás nodos: podríamos romper la propiedad BST. Elegimos un valor que pueda reemplazar a 8 manteniendo menores a su izquierda y mayores a su derecha. En este ejemplo utilizaremos el **sucesor inorden**, 10. El inorden final será `2 4 6 10 12 14`.
 
-Una raíz con dos hijos no se puede sustituir indiscriminadamente por una rama; hay que preservar el orden del BST y ambas subestructuras.
-
-**Archivo que crearás:** `EJ06_EliminarDosHijos.java`. **Punto de entrada:** `public static void main(String[] args)`.
-
-**Antes de construir:** dibuja los enlaces que esperas; cuando el ejercicio trate de eliminación, identifica si el nodo objetivo tiene cero, uno o dos hijos.
-
-### Paso 1 — Preparar el mismo BST y reutilizar inserción
-
-**Antes de escribir — qué necesitamos y por qué:** En este archivo independiente escribe `Nodo` e `insertar` exactamente como se muestran en el código completo. `Nodo` conserva valor y dos enlaces; `insertar` desciende a izquierda/derecha y devuelve la raíz actualizada. También incorpora `inorden`, que recorrerá el árbol antes y después para que podamos observar la modificación.
-
-**Dónde escribirlo:** abre `EJ06_EliminarDosHijos.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
-
-```java
-static Nodo insertar(Nodo n, int v) {
-    if (n == null) return new Nodo(v);
-    if (v < n.valor) n.izquierda = insertar(n.izquierda, v);
-    else if (v > n.valor) n.derecha = insertar(n.derecha, v);
-    return n;
-}
-```
-
-**Qué ha cambiado y cómo lo comprobamos:** Hemos definido una nueva pieza de estructura o comportamiento. Comprueba que los nombres y referencias del fragmento corresponden al árbol que estamos construyendo.
-
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
-
-### Paso 2 — Buscar el nodo objetivo sin romper enlaces
-
-**Antes de escribir — qué necesitamos y por qué:** Crea `eliminar` con retorno `Nodo` después de `insertar`. Cuando `n == null`, el dato no está en esa rama. Las comparaciones `v < n.valor` y `v > n.valor` guían la búsqueda; al reasignar `n.izquierda` o `n.derecha` conservamos el resultado de la llamada recursiva. El `else` significa que hemos encontrado exactamente el nodo a eliminar.
-
-**Dónde escribirlo:** abre `EJ06_EliminarDosHijos.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
+## Paso 2 — Buscar el nodo que debe desaparecer
 
 ```java
 static Nodo eliminar(Nodo n, int v) {
@@ -1071,90 +679,42 @@ static Nodo eliminar(Nodo n, int v) {
     if (v < n.valor) n.izquierda = eliminar(n.izquierda, v);
     else if (v > n.valor) n.derecha = eliminar(n.derecha, v);
     else {
+        if (n.izquierda == null) return n.derecha;
+        if (n.derecha == null) return n.izquierda;
 ```
 
-**Qué ha cambiado y cómo lo comprobamos:** Hemos definido una nueva pieza de estructura o comportamiento. Comprueba que los nombres y referencias del fragmento corresponden al árbol que estamos construyendo.
+`n == null` expresa que no encontramos el dato en esa rama; comparar con `null` **antes de acceder a `n.valor`** evita una excepción. Las comparaciones menor/mayor permiten buscar sin visitar todos los nodos. Los retornos por ausencia de hijo resuelven hojas y casos de un hijo. Como buscamos 8 en la raíz y ambos hijos existen, ninguna condición de retorno temprano aplica: ahora sí debemos resolver el caso de dos hijos.
 
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
-
-### Paso 3 — Resolver los casos cero o un hijo mediante retorno
-
-**Antes de escribir — qué necesitamos y por qué:** Dentro del `else` primero comprueba si falta el hijo izquierdo: retorna el derecho, que puede ser `null` cuando es una hoja. Si existe el izquierdo pero falta el derecho, retorna el izquierdo. De este modo, el padre recibe directamente la referencia al hijo que permanece, o `null` si ya no hay ninguno.
-
-**Dónde escribirlo:** abre `EJ06_EliminarDosHijos.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
+## Paso 3 — Encontrar sucesor: por qué ir a derecha y luego izquierda
 
 ```java
-if (n.izquierda == null) return n.derecha;
-if (n.derecha == null) return n.izquierda;
+        Nodo sucesor = n.derecha;
+        while (sucesor.izquierda != null) sucesor = sucesor.izquierda;
 ```
 
-**Qué ha cambiado y cómo lo comprobamos:** Ahora hay una nueva parte que encaja con el programa y habilita la siguiente comprobación.
+Todos los valores del subárbol derecho son mayores que 8. Entre ellos necesitamos el **menor**, porque es el reemplazo inmediato que respeta el orden BST. Por eso partimos en 12 (`n.derecha`) y bajamos todo lo posible a la izquierda: llegamos a 10. La comparación `sucesor.izquierda != null` pregunta si todavía existe un hijo menor; cuando ya no existe, hemos alcanzado el mínimo. No es el mismo `null` que el caso base de búsqueda: aquí define el **fin del descenso al mínimo**.
 
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
-
-### Paso 4 — Conservar el caso de dos hijos con sucesor inorden
-
-**Antes de escribir — qué necesitamos y por qué:** Solo si ambos hijos existen, comienza en `n.derecha`, desciende a la izquierda hasta hallar el menor valor de ese subárbol (sucesor), copia su valor al nodo encontrado y elimina la copia de la rama derecha. Estas líneas completan la implementación general y se activan únicamente cuando el nodo eliminado tiene dos hijos.
-
-**Dónde escribirlo:** abre `EJ06_EliminarDosHijos.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
+## Paso 4 — Sustituir y retirar la copia antigua
 
 ```java
-Nodo sucesor = n.derecha;
-while (sucesor.izquierda != null) sucesor = sucesor.izquierda;
-n.valor = sucesor.valor;
-n.derecha = eliminar(n.derecha, sucesor.valor);
-```
-
-**Qué ha cambiado y cómo lo comprobamos:** Ahora hay una nueva parte que encaja con el programa y habilita la siguiente comprobación.
-
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
-
-### Paso 5 — Cerrar el método y conservar la nueva raíz
-
-**Antes de escribir — qué necesitamos y por qué:** Después del cierre de `else`, devuelve `n` y cierra `eliminar`. El retorno es importante también en `main`: una eliminación puede reemplazar la propia raíz del árbol. Por eso la llamada correcta es `raiz = eliminar(raiz, objetivo)`.
-
-**Dónde escribirlo:** abre `EJ06_EliminarDosHijos.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
-
-```java
-return n;
+        n.valor = sucesor.valor;
+        n.derecha = eliminar(n.derecha, sucesor.valor);
+    }
+    return n;
 }
 ```
 
-**Qué ha cambiado y cómo lo comprobamos:** Ahora hay una nueva parte que encaja con el programa y habilita la siguiente comprobación.
+Primero copiamos el valor 10 al objeto que era la raíz 8: el **objeto raíz permanece**, pero su clave cambia. En ese momento existirían dos nodos con clave 10 si no continuáramos. La llamada `eliminar(n.derecha, 10)` retira el 10 original, y la asignación a `n.derecha` conserva la nueva raíz de la rama derecha. Finalmente `return n` devuelve la raíz del árbol actualizado; por eso `main` guarda `raiz = eliminar(raiz, 8)`.
 
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
+**Diferencia institucional importante:** el máximo del subárbol izquierdo (6) sería un **predecesor** alternativo igualmente válido, pero aquí se implementa el sucesor para practicar el mínimo de la derecha. No llamar sucesor al máximo de la izquierda.
 
-### Paso 6 — Ejecutar la operación concreta y comprobar el antes/después
+## Relacionar los métodos con la ejecución real
 
-**Antes de escribir — qué necesitamos y por qué:** En `main` inserta los valores [8, 4, 12, 2, 6, 10, 14] y muestra el inorden antes de borrar. Invoca `raiz = eliminar(raiz, 8)`: el árbol resultante puede cambiar su raíz y por eso guardamos el retorno. Repite el inorden y compara el conjunto de valores sin confundir la visita ascendente con un dibujo de enlaces.
+**Verificación visual obligatoria.** Después de `raiz = eliminar(raiz, 8)` el objeto raíz contiene 10; su rama izquierda sigue iniciando en 4 y la derecha en 12, cuyo enlace izquierdo queda vacío tras retirar el antiguo 10. El inorden final prueba que no queda repetido 10. `inorden` imprime, no elimina ni reordena los nodos.
 
-**Dónde escribirlo:** abre `EJ06_EliminarDosHijos.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
+## Código completo para comprobar el ejemplo
 
-**Escribe ahora:**
-
-```java
-Nodo raiz = null;
-for (int v : new int[]{8, 4, 12, 2, 6, 10, 14}) raiz = insertar(raiz, v);
-System.out.print("antes: "); inorden(raiz); System.out.println();
-raiz = eliminar(raiz, 8);
-System.out.print("despues: "); inorden(raiz); System.out.println();
-```
-
-**Qué ha cambiado y cómo lo comprobamos:** Ahora hay una nueva parte que encaja con el programa y habilita la siguiente comprobación.
-
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
-
-## Auditoría de la construcción
-
-Antes de compilar, verifica que `public class EJ06_EliminarDosHijos` coincida con `EJ06_EliminarDosHijos.java`, que cada `if` tenga el retorno o bloque previsto, que los métodos estén fuera de `main` y que las referencias `izquierda` y `derecha` conserven sus papeles. La consolidación siguiente incluye la estructura sintáctica que rodea los microbloques, los recorridos reutilizados y las instrucciones de impresión: no deben tratarse como piezas mágicas; léelas en el orden de ejecución y localiza las llamadas introducidas.
-
-## Código completo al terminar EJ06
+Después de comprender los fragmentos, consolídalos en un solo archivo llamado **`EJ06_EliminarDosHijos.java`**. Este es el código final verificable; **no** lo escribas antes de desarrollar y explicar las decisiones anteriores.
 
 ```java
 public class EJ06_EliminarDosHijos {
@@ -1199,68 +759,41 @@ public class EJ06_EliminarDosHijos {
 }
 ```
 
+## Predicción y resultado del programa
 
-## Antes de ejecutar: predicción
+Antes de ejecutar, dibuja el estado del árbol o de las condiciones. Explica al compañero qué ocurrirá al alcanzar `null`, cómo regresa la llamada recursiva cuando corresponda y qué salida debe imprimir el método.
 
-Anticipa qué información aparecerá, qué dato desaparecerá si hay eliminación y por qué las llamadas recursivas terminan. Comprueba manualmente el árbol o los registros de entrada antes de mirar la consola.
-
-## Ejecuta y valida
-
-```bash
-javac EJ06_EliminarDosHijos.java
-java EJ06_EliminarDosHijos
-```
-
-**Resultado esperado:**
+**Salida comprobada:**
 
 ```text
 antes: 2 4 6 8 10 12 14 
 despues: 2 4 6 10 12 14
 ```
 
+## T06 — Tarea espejo: Elimina un nodo interno con dos hijos
 
-**Interpretación:** El sucesor es el menor valor de la rama derecha. Tras copiarlo y borrar su nodo original, se conserva el inorden ascendente.
+**Enunciado:** En el BST original elimina 4, cuyo sucesor dentro de su subárbol derecho es 6. Dibuja la posición definitiva de 6 y escribe el inorden final.
 
-**Variación guiada:** Repite con el predecesor de la raíz (máximo del subárbol izquierdo) sobre papel; no mezcles ambos procedimientos en una sola ejecución.
+**Cómo abordar la modificación:** Sustituye `eliminar(raiz, 8)` por `eliminar(raiz, 4)`. Rastrea `n.valor = sucesor.valor` y luego la eliminación de la antigua posición de 6.
 
-**Error o caso límite controlado:** Copiar el sucesor sin eliminar su aparición original produce un valor duplicado; el segundo `eliminar` es obligatorio.
+**Evidencia que entregarás:** archivo `T06_EliminarDosHijos.java`, dibujo de la estructura inicial y final o tabla de decisiones, salida real, salida que anticipaste y un párrafo que justifique por qué la condición/retorno concreto produce el resultado.
 
-**Qué debes poder explicar con tus palabras:** qué representa cada referencia, por qué las condiciones se evalúan en ese orden, qué devuelve el método y por qué la salida demuestra el objetivo.
-
-## T06 — Tarea espejo de EJ06
-
-**Enunciado:** En `T06_EliminarDosHijos.java`, elimina la raíz 20 usando el sucesor 25 y explica por qué 25 deja de aparecer en su ubicación anterior.
-
-**Archivo para construir:** `T06_EliminarDosHijos.java`; parte de la misma estructura de `EJ06_EliminarDosHijos.java` y cambia exactamente los valores o condiciones indicados en este enunciado. Reescribe `public class` con el nombre `T06_EliminarDosHijos` para poder compilarlo de manera independiente. **Restricción:** no agregar frameworks, no sustituir BST por listas ni usar bibliotecas de machine learning.
-
-**Pista:** revisa cuál es la raíz, dónde se guardan los enlaces y cuál es el orden de ejecución del método que acabas de estudiar. **Predicción:** escribe qué saldrá antes de ejecutar.
-
-**Evidencia:** código Java propio, salida de consola y explicación corta de la decisión más importante. **Criterio de validación:** deben coincidir el razonamiento, las relaciones y el resultado esperado; no basta con que aparezcan números en pantalla.
+**Criterio para autocorregirte:** no te limites a comparar números; explica qué referencia, visita o condición causa cada cambio.
 
 
 ---
 
-# EJ07 — Clasificar con árbol de decisión y medir entropía
+# EJ07 — Clasificar estudiantes mediante un árbol de decisión
 
-## Objetivo técnico — qué vamos a hacer y aprenderemos
+**Objetivo del ejemplo.** Conectar reglas de clasificación con entropía y ganancia. En este ejercicio no empezaremos copiando métodos: primero identificaremos el resultado que queremos observar y después justificaremos la creación de cada parte del programa. Cada fragmento siguiente se incorpora **dentro de la clase pública `EJ07_ArbolDecision`**; las declaraciones `static` se ubican fuera de `main` y las instrucciones de creación del árbol se colocan dentro de `main`.
 
-Para cerrar, diferenciaremos dos estructuras que comparten forma pero no propósito: el BST organiza valores para recorrerlos y buscarlos; un árbol de decisión representa condiciones que conducen a una clasificación. Implementaremos una regla didáctica que considera nota y asistencia, y además calcularemos la entropía inicial de cuatro registros ficticios (tres aprobados y uno desaprobado). Calcularemos la impureza después de dividir por nota y su ganancia de información. Verificaremos tanto las salidas numéricas como tres clasificaciones. La regla ilustrativa del código no se presenta como un modelo entrenado automáticamente: la selección del atributo en un modelo real necesita comparar los candidatos con datos.
+## Paso 1 — Caso de IA: decidir aprobación a partir de atributos
 
-## Qué problema concreto resolveremos
+Queremos analizar cuatro registros de estudiantes y clasificar `APRUEBA` o `DESAPRUEBA` usando dos atributos cualitativos: **nota alta/baja** y **asistencia alta/baja**. Un árbol de decisión no sigue «menor izquierda, mayor derecha» como el BST: un nodo de decisión evalúa una **condición** y una hoja entrega la etiqueta de clase. Separaremos dos tareas: (a) calcular cuánto desorden tiene un conjunto mediante entropía; (b) ejecutar una regla de clasificación ilustrativa. Una regla escrita a mano **no es un árbol entrenado automáticamente**.
 
-Una ruta de condiciones puede producir una clase, pero necesitamos distinguir la regla usada para clasificar de la medida estadística que sirve para elegir divisiones.
+Distribución didáctica: 3 aprueban y 1 desaprueba. Para el atributo `nota`, el grupo `alta` contiene 2 que aprueban y el grupo `baja` contiene 1 que aprueba y 1 que desaprueba. Compararemos incertidumbre antes y después de esa división.
 
-**Archivo que crearás:** `EJ07_ArbolDecision.java`. **Punto de entrada:** `public static void main(String[] args)`.
-
-**Antes de construir:** dibuja los enlaces que esperas; cuando el ejercicio trate de eliminación, identifica si el nodo objetivo tiene cero, uno o dos hijos.
-
-### Paso 1 — Calcular proporciones sin truncar decimales
-
-**Antes de escribir — qué necesitamos y por qué:** En `EJ07_ArbolDecision.java`, escribe el método `entropia`. `total` reúne dos clases y el caso `total == 0` impide dividir entre cero. Convierte explícitamente a `double` antes de dividir: de otro modo, una división entre enteros perdería la fracción.
-
-**Dónde escribirlo:** abre `EJ07_ArbolDecision.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
+## Paso 2 — Definir entropía: por qué necesitamos proporciones y logaritmos
 
 ```java
 static double entropia(int positivos, int negativos) {
@@ -1270,36 +803,20 @@ static double entropia(int positivos, int negativos) {
     double q = (double) negativos / total;
 ```
 
-**Qué ha cambiado y cómo lo comprobamos:** Hemos definido una nueva pieza de estructura o comportamiento. Comprueba que los nombres y referencias del fragmento corresponden al árbol que estamos construyendo.
+`positivos` y `negativos` cuentan las dos clases. `double` permite devolver valores fraccionarios: la entropía no es necesariamente entera. Si `total == 0`, no podemos dividir por cero, por eso devolvemos 0 como convención operativa para un grupo vacío. El cast `(double)` evita la **división entera**: para 3 de 4 necesitamos 0.75, no 0. `p` y `q` son proporciones complementarias. El cálculo se basa en `H = -p·log₂(p) - q·log₂(q)` para dos clases.
 
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
-
-### Paso 2 — Calcular los términos de entropía en base dos
-
-**Antes de escribir — qué necesitamos y por qué:** Agrega las dos contribuciones `-p log2(p)` y `-q log2(q)`. Java dispone de `Math.log` natural, por lo que dividirlo entre `Math.log(2)` transforma la base. El operador ternario evita evaluar logaritmo de cero. La suma mide impureza, no calificación de un estudiante.
-
-**Dónde escribirlo:** abre `EJ07_ArbolDecision.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
+## Paso 3 — Gestionar probabilidades cero y terminar la fórmula
 
 ```java
-double a = p == 0 ? 0 : -p * (Math.log(p) / Math.log(2));
-double b = q == 0 ? 0 : -q * (Math.log(q) / Math.log(2));
-return a + b;
+    double a = p == 0 ? 0 : -p * (Math.log(p) / Math.log(2));
+    double b = q == 0 ? 0 : -q * (Math.log(q) / Math.log(2));
+    return a + b;
 }
 ```
 
-**Qué ha cambiado y cómo lo comprobamos:** Hemos definido una nueva pieza de estructura o comportamiento. Comprueba que los nombres y referencias del fragmento corresponden al árbol que estamos construyendo.
+`Math.log` usa logaritmo natural; dividir por `Math.log(2)` convierte a logaritmo en base dos. Los condicionales `p == 0 ? 0 : ...` y `q == 0 ? 0 : ...` evitan evaluar `log(0)`: matemáticamente tomamos el límite del término como 0. `a` y `b` son contribuciones de cada clase, y la suma es la entropía total. Para dos clases equilibradas (1 y 1), H=1; para un grupo homogéneo (2 y 0), H=0. Para 3 y 1, H≈0.811.
 
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
-
-### Paso 3 — Representar las decisiones como condiciones explícitas
-
-**Antes de escribir — qué necesitamos y por qué:** Debajo de la función estadística agrega `clasificar`. `notaAlta` y `asistenciaAlta` son atributos booleanos ficticios; primero se pregunta por la nota y, si es baja, por la asistencia. Cada `return` es una hoja lógica de clasificación y termina la función. Las reglas son un ejemplo explicativo, no una predicción garantizada.
-
-**Dónde escribirlo:** abre `EJ07_ArbolDecision.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
+## Paso 4 — Implementar una decisión explícita con dos atributos
 
 ```java
 static String clasificar(boolean notaAlta, boolean asistenciaAlta) {
@@ -1309,52 +826,26 @@ static String clasificar(boolean notaAlta, boolean asistenciaAlta) {
 }
 ```
 
-**Qué ha cambiado y cómo lo comprobamos:** Ahora hay una nueva parte que encaja con el programa y habilita la siguiente comprobación.
+Esta es una **regla manual para practicar condiciones**: primero comprobamos la nota; si es alta, devolvemos la hoja `APRUEBA` y no consultamos asistencia. Si es baja, consultamos si la asistencia es alta; solo si tampoco lo es devolvemos `DESAPRUEBA`. Los `return` detienen la evaluación al obtener una clase. Los booleanos permiten representar resultados sí/no, no guardan notas numéricas. La regla no ha sido calculada mediante ganancia de información: mostrar el cálculo de entropía por separado no significa que el programa haya entrenado el árbol.
 
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
-
-### Paso 4 — Calcular ganancia de información con grupos ponderados
-
-**Antes de escribir — qué necesitamos y por qué:** En `main` el conjunto inicial contiene 3 positivos y 1 negativo. Para la división por nota, el grupo nota alta contiene 2 aprobados y el grupo nota baja contiene 1 aprobado y 1 desaprobado. Como ambos grupos contienen dos de cuatro registros, sus pesos son 0.5. `inicial - despuesNota` calcula la ganancia: reducir incertidumbre después de dividir.
-
-**Dónde escribirlo:** abre `EJ07_ArbolDecision.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
+## Paso 5 — Comparar incertidumbre: ganancia de información
 
 ```java
 double inicial = entropia(3, 1);
 double despuesNota = 0.5 * entropia(2, 0) + 0.5 * entropia(1, 1);
-```
-
-**Qué ha cambiado y cómo lo comprobamos:** Ahora hay una nueva parte que encaja con el programa y habilita la siguiente comprobación.
-
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
-
-### Paso 5 — Mostrar medidas y tres decisiones verificables
-
-**Antes de escribir — qué necesitamos y por qué:** Al final de `main` utiliza `printf` con `%.3f` para mostrar tres decimales y `%n` para salto de línea. Prueba alta/baja, baja/alta y baja/baja. Las tres cadenas dependen solo de la rama que recorre cada combinación.
-
-**Dónde escribirlo:** abre `EJ07_ArbolDecision.java`. Coloca este fragmento dentro de la clase pública en la ubicación indicada, respetando la estructura acumulada: las declaraciones de clases anidadas y métodos van fuera de `main`, mientras que las operaciones de prueba van dentro de `main`. Si el fragmento empieza o termina en mitad de un método, conserva sus llaves de apertura y cierre conforme a la versión consolidada que aparece al final.
-
-**Escribe ahora:**
-
-```java
 System.out.printf("H inicial=%.3f%n", inicial);
 System.out.printf("Ganancia nota=%.3f%n", inicial - despuesNota);
-System.out.println("alta/baja: " + clasificar(true, false));
-System.out.println("baja/alta: " + clasificar(false, true));
-System.out.println("baja/baja: " + clasificar(false, false));
 ```
 
-**Qué ha cambiado y cómo lo comprobamos:** Ahora hay una nueva parte que encaja con el programa y habilita la siguiente comprobación.
+La entropía inicial mide la incertidumbre **antes de dividir**. `0.5` es el peso de cada grupo porque hay dos registros con nota alta y dos con nota baja, en un conjunto de cuatro. La entropía ponderada posterior es `0.5·0 + 0.5·1 = 0.5`; la ganancia es `0.811 - 0.5 = 0.311` aproximadamente. `printf("%.3f")` presenta tres decimales, sin alterar la precisión interna. Este cálculo ilustra cómo valorar un atributo; para decidir de forma aprendida entre varios atributos necesitaríamos también sus distribuciones y una etapa de construcción del modelo que aquí **no** implementamos.
 
-**Pregunta de predicción:** ¿qué condición hará que se ejecute esta parte y qué pasaría si la omitiéramos? Relaciona la respuesta con el problema concreto del ejemplo, no solo con la sintaxis.
+## Relacionar los métodos con la ejecución real
 
-## Auditoría de la construcción
+**Salidas de clasificación.** `clasificar(true,false)` devuelve APRUEBA por la primera condición; `clasificar(false,true)` devuelve APRUEBA por la segunda; `clasificar(false,false)` devuelve DESAPRUEBA. En `System.out.println("alta/baja: " + ...)` la cadena inicial describe el caso de prueba. Si cambiamos el orden de los `if` o sus condiciones, cambia el recorrido lógico de la decisión; esa es la habilidad que se quiere verificar.
 
-Antes de compilar, verifica que `public class EJ07_ArbolDecision` coincida con `EJ07_ArbolDecision.java`, que cada `if` tenga el retorno o bloque previsto, que los métodos estén fuera de `main` y que las referencias `izquierda` y `derecha` conserven sus papeles. La consolidación siguiente incluye la estructura sintáctica que rodea los microbloques, los recorridos reutilizados y las instrucciones de impresión: no deben tratarse como piezas mágicas; léelas en el orden de ejecución y localiza las llamadas introducidas.
+## Código completo para comprobar el ejemplo
 
-## Código completo al terminar EJ07
+Después de comprender los fragmentos, consolídalos en un solo archivo llamado **`EJ07_ArbolDecision.java`**. Este es el código final verificable; **no** lo escribas antes de desarrollar y explicar las decisiones anteriores.
 
 ```java
 public class EJ07_ArbolDecision {
@@ -1384,19 +875,11 @@ public class EJ07_ArbolDecision {
 }
 ```
 
+## Predicción y resultado del programa
 
-## Antes de ejecutar: predicción
+Antes de ejecutar, dibuja el estado del árbol o de las condiciones. Explica al compañero qué ocurrirá al alcanzar `null`, cómo regresa la llamada recursiva cuando corresponda y qué salida debe imprimir el método.
 
-Anticipa qué información aparecerá, qué dato desaparecerá si hay eliminación y por qué las llamadas recursivas terminan. Comprueba manualmente el árbol o los registros de entrada antes de mirar la consola.
-
-## Ejecuta y valida
-
-```bash
-javac EJ07_ArbolDecision.java
-java EJ07_ArbolDecision
-```
-
-**Resultado esperado:**
+**Salida comprobada:**
 
 ```text
 H inicial=0.811
@@ -1406,30 +889,20 @@ baja/alta: APRUEBA
 baja/baja: DESAPRUEBA
 ```
 
+## T07 — Tarea espejo: Cambia una regla y observa cómo cambia la decisión
 
-**Interpretación:** La entropía mide impureza del conjunto y la ganancia mide su reducción tras una división; las hojas de la regla devuelven la clase.
+**Enunciado:** Prueba las cuatro combinaciones de nota alta/baja y asistencia alta/baja. Después cambia la regla para exigir que ambas condiciones sean altas. Diferencia el cálculo de entropía de la regla programada.
 
-**Variación guiada:** Modifica una condición de clasificación y explica por qué cambia la salida categórica, pero no la entropía calculada con registros fijos.
+**Cómo abordar la modificación:** Reemplaza el cuerpo de `clasificar` por `if (notaAlta && asistenciaAlta) return "APRUEBA"; return "DESAPRUEBA";` y añade la prueba true/true; deja la distribución de entropía intacta.
 
-**Error o caso límite controlado:** No confundas una regla `if` escrita por el programador con el entrenamiento automático de un árbol de decisión; tampoco compares ganancias de atributos sin conocer la distribución de los datos.
+**Evidencia que entregarás:** archivo `T07_ArbolDecision.java`, dibujo de la estructura inicial y final o tabla de decisiones, salida real, salida que anticipaste y un párrafo que justifique por qué la condición/retorno concreto produce el resultado.
 
-**Qué debes poder explicar con tus palabras:** qué representa cada referencia, por qué las condiciones se evalúan en ese orden, qué devuelve el método y por qué la salida demuestra el objetivo.
-
-## T07 — Tarea espejo de EJ07
-
-**Enunciado:** En `T07_ArbolDecision.java` usa seis registros ficticios, cuatro aprobados y dos desaprobados. División por nota: grupo alto 3 aprobados, grupo bajo 1 aprobado y 2 desaprobados. Calcula entropía inicial, entropía ponderada y ganancia; comprueba además las rutas alta/alta y baja/baja.
-
-**Archivo para construir:** `T07_ArbolDecision.java`; parte de la misma estructura de `EJ07_ArbolDecision.java` y cambia exactamente los valores o condiciones indicados en este enunciado. Reescribe `public class` con el nombre `T07_ArbolDecision` para poder compilarlo de manera independiente. **Restricción:** no agregar frameworks, no sustituir BST por listas ni usar bibliotecas de machine learning.
-
-**Pista:** revisa cuál es la raíz, dónde se guardan los enlaces y cuál es el orden de ejecución del método que acabas de estudiar. **Predicción:** escribe qué saldrá antes de ejecutar.
-
-**Evidencia:** código Java propio, salida de consola y explicación corta de la decisión más importante. **Criterio de validación:** deben coincidir el razonamiento, las relaciones y el resultado esperado; no basta con que aparezcan números en pantalla.
-
+**Criterio para autocorregirte:** no te limites a comparar números; explica qué referencia, visita o condición causa cada cambio.
 
 ---
 
-# Cierre docente de la sesión
+# Cierre de la clase: explica, no recites
 
-Hoy construimos estructuras que se parecen en forma, pero que responden a preguntas diferentes. Cuando representamos una jerarquía, una referencia izquierda o derecha conserva una conexión real entre objetos; por eso distinguimos un nodo interno de una hoja y contamos las aristas para hablar de altura y profundidad. Después comprobamos que cambiar el momento de la visita altera preorden, inorden y postorden sin cambiar los nodos existentes. En un BST, el inorden resulta ascendente porque hemos respetado la regla de inserción, no porque el método por sí solo ordene cualquier árbol.
+Responde sin mirar el código: ¿por qué un `Nodo` necesita referencias a otros `Nodo`? ¿Qué significa `null` en un recorrido, en inserción y en eliminación? ¿Por qué `return n` no equivale a imprimir `n`? ¿En qué instante se visita la raíz durante inorden? ¿Por qué el sucesor del nodo con dos hijos se busca en la rama derecha? ¿Qué diferencia existe entre un BST y las condiciones de un árbol de decisión?
 
-La parte más delicada fue la eliminación. En una hoja devolvimos una referencia nula; con un hijo devolvimos la referencia del subárbol sobreviviente; con dos hijos buscamos el sucesor y retiramos su posición anterior para evitar duplicados. Finalmente, en el árbol de decisión diferenciamos condiciones de clasificación y medidas de impureza: son ideas relacionadas con la representación arbórea, pero no equivalen a buscar valores en un BST. Repasa los retornos de los métodos recursivos y explica por escrito por qué conservan los enlaces. Repite una tarea sin mirar el ejemplo, predice el resultado y contrástalo con tu ejecución. Puedes ampliar tu aprendizaje con los materiales de **Lideratec Academy**, el blog https://lideratecacademy.com/blog/ y el canal https://www.youtube.com/@LideratecAcademy. La siguiente práctica podrá partir de estas habilidades para analizar con mayor seguridad estructuras y decisiones algorítmicas.
+Para demostrar dominio, entrega el diagrama correspondiente, el código que compila, la predicción anterior a la ejecución, la salida de Java y una interpretación que vincule cada decisión con el resultado.
